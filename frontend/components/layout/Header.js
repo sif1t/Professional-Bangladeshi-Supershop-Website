@@ -487,13 +487,13 @@ export default function Header() {
                                     >
                                         My Orders
                                     </Link>
-                                    {user?.role === 'admin' && (
+                                    {(user?.role === 'admin' || user?.role === 'super-admin') && (
                                         <Link
                                             href="/admin"
                                             className="block px-4 py-2 hover:bg-gray-50 border-t"
                                             onClick={() => setShowAccountDropdown(false)}
                                         >
-                                            🛠️ Admin Panel
+                                            {user?.role === 'super-admin' ? '👑 Super Admin Panel' : '🛠️ Admin Panel'}
                                         </Link>
                                     )}
                                     <Link
