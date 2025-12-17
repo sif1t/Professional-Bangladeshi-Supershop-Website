@@ -40,8 +40,14 @@ export default function RegisterPage() {
             return;
         }
 
-        if (!password || password.length < 6) {
-            toast.error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');
+        if (!password || password.length < 8) {
+            toast.error('পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে');
+            return;
+        }
+
+        const specialCharRegex = /[!@#$%^&*(),.?":{}|<>]/;
+        if (!specialCharRegex.test(password)) {
+            toast.error('পাসওয়ার্ডে কমপক্ষে একটি বিশেষ চিহ্ন থাকতে হবে (!@#$%^&*)');
             return;
         }
 
@@ -126,8 +132,9 @@ export default function RegisterPage() {
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="কমপক্ষে ৬ অক্ষর"
+                            placeholder="কমপক্ষে ৮ অক্ষর ও একটি বিশেষ চিহ্ন"
                             className="input-field"
+                            minLength="8"
                             required
                         />
                     </div>

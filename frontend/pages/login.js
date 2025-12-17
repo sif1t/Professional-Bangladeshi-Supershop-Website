@@ -36,8 +36,8 @@ export default function LoginPage() {
             }
         }
 
-        if (!password || password.length < 6) {
-            toast.error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');
+        if (!password || password.length < 8) {
+            toast.error('পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে');
             return;
         }
 

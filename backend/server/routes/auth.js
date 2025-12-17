@@ -37,6 +37,22 @@ router.post('/register', async (req, res, next) => {
             });
         }
 
+        // Validate password strength
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password must be at least 8 characters',
+            });
+        }
+
+        const specialCharRegex = /[!@#$%^&*(),.?":{}|<>]/;
+        if (!specialCharRegex.test(password)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password must contain at least one special character (!@#$%^&*)',
+            });
+        }
+
         // Check if user already exists
         const existingUser = await User.findOne({ $or: [{ email }, { mobile }] });
         if (existingUser) {
