@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { protect, admin } = require('../middleware/auth');
+const { protect, admin, superAdmin } = require('../middleware/auth');
 const Order = require('../models/Order');
 const User = require('../models/User');
 
@@ -388,17 +388,18 @@ router.get('/users/:id', protect, admin, async (req, res) => {
 
 /**
  * @route   PUT /api/admin/users/:id/role
- * @desc    Update user role (admin/user)
- * @access  Admin
+ * @desc    Update user role (user/admin/super-admin)
+ * @access  Super Admin only
  */
-router.put('/users/:id/role', protect, admin, async (req, res) => {
+router.put('/users/:id/role', protect, superAdmin, async (req, res) => {
     try {
         const { role } = req.body;
 
-        if (!role || !['user', 'admin'].includes(role)) {
+        // Validate role
+        if (!role || !['user', 'admin', 'super-admin'].includes(role)) {
             return res.status(400).json({
                 success: false,
-                message: 'Invalid role. Must be "user" or "admin"'
+                message: 'Invalid role. Must be "user", "admin", or "super-admin"'
             });
         }
 
@@ -411,20 +412,21 @@ router.put('/users/:id/role', protect, admin, async (req, res) => {
             });
         }
 
-        // Prevent admin from demoting themselves
-        if (user._id.toString() === req.user._id.toString() && role === 'user') {
+        // Prevent super-admin from changing their own role
+        if (user._id.toString() === req.user._id.toString()) {
             return res.status(400).json({
                 success: false,
-                message: 'You cannot demote yourself from admin'
+                message: 'You cannot change your own role'
             });
         }
 
+        const oldRole = user.role;
         user.role = role;
         await user.save();
 
         res.json({
             success: true,
-            message: `User role updated to ${role} successfully`,
+            message: `User role updated from ${oldRole} to ${role} successfully`,
             user: {
                 _id: user._id,
                 name: user.name,
@@ -494,9 +496,9 @@ router.put('/users/:id/verification', protect, admin, async (req, res) => {
 /**
  * @route   DELETE /api/admin/users/:id
  * @desc    Delete user account
- * @access  Admin
+ * @access  Super Admin only
  */
-router.delete('/users/:id', protect, admin, async (req, res) => {
+router.delete('/users/:id', protect, superAdmin, async (req, res) => {
     try {
         const user = await User.findById(req.params.id);
 
@@ -526,6 +528,45 @@ router.delete('/users/:id', protect, admin, async (req, res) => {
         res.status(500).json({
             success: false,
             message: error.message || 'Failed to delete user'
+        });
+    }
+});
+
+/**
+ * @route   GET /api/admin/permissions
+ * @desc    Get current admin's role and permissions
+ * @access  Admin
+ */
+router.get('/permissions', protect, admin, async (req, res) => {
+    try {
+        const permissions = {
+            role: req.user.role,
+            canManageProducts: req.user.role === 'admin' || req.user.role === 'super-admin',
+            canManageOrders: req.user.role === 'admin' || req.user.role === 'super-admin',
+            canManageCategories: req.user.role === 'admin' || req.user.role === 'super-admin',
+            canViewCustomers: req.user.role === 'admin' || req.user.role === 'super-admin',
+            canManageUsers: req.user.role === 'super-admin',
+            canChangeRoles: req.user.role === 'super-admin',
+            canDeleteUsers: req.user.role === 'super-admin',
+            canManageSettings: req.user.role === 'super-admin',
+            canManageAdmins: req.user.role === 'super-admin',
+        };
+
+        res.json({
+            success: true,
+            permissions,
+            user: {
+                _id: req.user._id,
+                name: req.user.name,
+                email: req.user.email,
+                role: req.user.role
+            }
+        });
+    } catch (error) {
+        console.error('Error fetching permissions:', error);
+        res.status(500).json({
+            success: false,
+            message: error.message || 'Failed to fetch permissions'
         });
     }
 });

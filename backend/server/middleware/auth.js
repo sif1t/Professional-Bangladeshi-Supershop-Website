@@ -46,14 +46,26 @@ exports.protect = async (req, res, next) => {
     }
 };
 
-// Admin middleware
+// Admin middleware - allows both admin and super-admin
 exports.admin = (req, res, next) => {
-    if (req.user && req.user.role === 'admin') {
+    if (req.user && (req.user.role === 'admin' || req.user.role === 'super-admin')) {
         next();
     } else {
         return res.status(403).json({
             success: false,
             message: 'Not authorized as admin',
+        });
+    }
+};
+
+// Super Admin middleware - only super-admin
+exports.superAdmin = (req, res, next) => {
+    if (req.user && req.user.role === 'super-admin') {
+        next();
+    } else {
+        return res.status(403).json({
+            success: false,
+            message: 'Not authorized. Super admin access required',
         });
     }
 };
