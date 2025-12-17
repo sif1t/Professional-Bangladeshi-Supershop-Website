@@ -71,8 +71,8 @@ export default function LoginPage() {
                         type="button"
                         onClick={() => setLoginMethod('mobile')}
                         className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${loginMethod === 'mobile'
-                                ? 'bg-white text-primary-600 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
+                            ? 'bg-white text-primary-600 shadow-sm'
+                            : 'text-gray-600 hover:text-gray-900'
                             }`}
                     >
                         মোবাইল নম্বর
@@ -81,8 +81,8 @@ export default function LoginPage() {
                         type="button"
                         onClick={() => setLoginMethod('email')}
                         className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${loginMethod === 'email'
-                                ? 'bg-white text-primary-600 shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
+                            ? 'bg-white text-primary-600 shadow-sm'
+                            : 'text-gray-600 hover:text-gray-900'
                             }`}
                     >
                         জিমেইল
@@ -135,6 +135,9 @@ export default function LoginPage() {
                             className="input-field"
                             required
                         />
+                        <p className="mt-1 text-xs text-gray-500">
+                            পাসওয়ার্ড কমপক্ষে ৮ অক্ষর এবং একটি বিশেষ চিহ্ন (!@#$%^&*) থাকতে হবে
+                        </p>
                     </div>
 
                     <button

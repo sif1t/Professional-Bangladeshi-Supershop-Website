@@ -137,6 +137,9 @@ export default function RegisterPage() {
                             minLength="8"
                             required
                         />
+                        <p className="mt-1 text-xs text-gray-500">
+                            পাসওয়ার্ড কমপক্ষে ৮ অক্ষর এবং একটি বিশেষ চিহ্ন (!@#$%^&*) থাকতে হবে
+                        </p>
                     </div>
 
                     <div>
