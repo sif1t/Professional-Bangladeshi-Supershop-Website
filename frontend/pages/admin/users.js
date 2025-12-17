@@ -10,6 +10,7 @@ export default function AdminUsers() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [stats, setStats] = useState(null);
+    const [currentUser, setCurrentUser] = useState(null);
     const [filter, setFilter] = useState({
         role: 'all',
         verified: 'all',
@@ -101,6 +102,8 @@ export default function AdminUsers() {
     // Initial load and auth check
     useEffect(() => {
         checkAuth();
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        setCurrentUser(user);
         fetchUsers();
         fetchStats();
     }, [checkAuth, fetchUsers, fetchStats]);
@@ -123,7 +126,13 @@ export default function AdminUsers() {
     }, [autoRefresh, fetchUsers, fetchStats]);
 
     const updateUserRole = async (userId, newRole) => {
-        if (!confirm(`আপনি কি নিশ্চিত যে এই ইউজারকে ${newRole === 'admin' ? 'অ্যাডমিন' : 'সাধারণ ইউজার'} করতে চান?`)) {
+        const roleNames = {
+            'super-admin': 'সুপার অ্যাডমিন',
+            'admin': 'অ্যাডমিন',
+            'user': 'সাধারণ ইউজার'
+        };
+        
+        if (!confirm(`আপনি কি নিশ্চিত যে এই ইউজারকে ${roleNames[newRole]} করতে চান?`)) {
             return;
         }
 
@@ -391,7 +400,7 @@ export default function AdminUsers() {
                                             </h3>
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <span className={`px-2 sm:px-3 py-1 rounded-full text-xs font-semibold ${getRoleBadgeColor(user.role)}`}>
-                                                    {user.role === 'admin' ? 'Admin' : 'User'}
+                                                    {user.role === 'super-admin' ? '👑 Super Admin' : user.role === 'admin' ? '🔧 Admin' : '👤 User'}
                                                 </span>
                                                 <span className="text-xs text-gray-500">
                                                     {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -401,16 +410,28 @@ export default function AdminUsers() {
                                     </div>
 
                                     <div className="flex items-center gap-2 self-end sm:self-start">
-                                        {/* Role Toggle */}
-                                        <button
-                                            onClick={() => updateUserRole(user._id, user.role === 'admin' ? 'user' : 'admin')}
-                                            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap ${user.role === 'admin'
-                                                ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
-                                                : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-                                                }`}
-                                        >
-                                            {user.role === 'admin' ? 'Make User' : 'Make Admin'}
-                                        </button>
+                                        {/* Role Selection - Show dropdown for super-admin */}
+                                        {currentUser?.role === 'super-admin' ? (
+                                            <select
+                                                value={user.role}
+                                                onChange={(e) => updateUserRole(user._id, e.target.value)}
+                                                className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium border-2 border-gray-200 focus:border-green-500 focus:outline-none transition"
+                                            >
+                                                <option value="user">👤 User</option>
+                                                <option value="admin">🔧 Admin</option>
+                                                <option value="super-admin">👑 Super Admin</option>
+                                            </select>
+                                        ) : (
+                                            <button
+                                                onClick={() => updateUserRole(user._id, user.role === 'admin' ? 'user' : 'admin')}
+                                                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap ${user.role === 'admin'
+                                                    ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
+                                                    : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                                                    }`}
+                                            >
+                                                {user.role === 'admin' ? 'Make User' : 'Make Admin'}
+                                            </button>
+                                        )}
 
                                         {/* Delete */}
                                         <button
@@ -480,7 +501,7 @@ export default function AdminUsers() {
                                             <div className="flex items-center gap-2">
                                                 <span className="text-gray-600 min-w-[50px]">Role:</span>
                                                 <span className="font-medium">
-                                                    {user.role === 'admin' ? '👑 Admin' : '👤 User'}
+                                                    {user.role === 'super-admin' ? '👑 Super Admin' : user.role === 'admin' ? '🔧 Admin' : '👤 User'}
                                                 </span>
                                             </div>
                                         </div>
