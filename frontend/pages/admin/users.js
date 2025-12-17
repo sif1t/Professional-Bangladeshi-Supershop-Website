@@ -22,7 +22,7 @@ export default function AdminUsers() {
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user') || '{}');
 
-        if (!token || user.role !== 'admin') {
+        if (!token || (user.role !== 'admin' && user.role !== 'super-admin')) {
             router.push('/admin-login');
         }
     }, [router]);
@@ -205,9 +205,9 @@ export default function AdminUsers() {
     };
 
     const getRoleBadgeColor = (role) => {
-        return role === 'admin'
-            ? 'bg-purple-100 text-purple-800'
-            : 'bg-blue-100 text-blue-800';
+        if (role === 'super-admin') return 'bg-red-100 text-red-800';
+        if (role === 'admin') return 'bg-purple-100 text-purple-800';
+        return 'bg-blue-100 text-blue-800';
     };
 
     const getVerificationColor = (verified) => {

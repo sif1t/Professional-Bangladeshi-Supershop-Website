@@ -11,7 +11,7 @@ export default function AdminDashboard() {
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user') || '{}');
 
-        if (!token || user.role !== 'admin') {
+        if (!token || (user.role !== 'admin' && user.role !== 'super-admin')) {
             router.push('/admin-login');
         }
     }, [router]);
