@@ -44,6 +44,16 @@ export default function AdminUsers() {
             });
 
             if (!res.ok) {
+                if (res.status === 403) {
+                    // Forbidden - likely old token with wrong role
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    toast.error('আপনার সেশন পুরানো হয়ে গেছে। অনুগ্রহ করে আবার লগইন করুন।', {
+                        autoClose: 5000
+                    });
+                    setTimeout(() => router.push('/admin-login'), 2000);
+                    throw new Error('Session expired - please login again');
+                }
                 if (res.status === 404) {
                     throw new Error('Backend routes not deployed yet. Please wait for Render to complete deployment.');
                 }
@@ -131,7 +141,7 @@ export default function AdminUsers() {
             'admin': 'অ্যাডমিন',
             'user': 'সাধারণ ইউজার'
         };
-        
+
         if (!confirm(`আপনি কি নিশ্চিত যে এই ইউজারকে ${roleNames[newRole]} করতে চান?`)) {
             return;
         }
