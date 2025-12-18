@@ -60,9 +60,12 @@ exports.admin = (req, res, next) => {
 
 // Super Admin middleware - only super-admin
 exports.superAdmin = (req, res, next) => {
+    console.log('SuperAdmin middleware - User:', req.user?.email, 'Role:', req.user?.role);
+    
     if (req.user && req.user.role === 'super-admin') {
         next();
     } else {
+        console.log('Access denied - not super-admin');
         return res.status(403).json({
             success: false,
             message: 'Not authorized. Super admin access required',
