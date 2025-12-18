@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import axios from '../../lib/axios';
 import { toast } from 'react-toastify';
-import { FiEdit2, FiTrash2, FiPlus, FiSearch } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiPlus, FiSearch, FiToggleLeft, FiToggleRight } from 'react-icons/fi';
 import Link from 'next/link';
 
 export default function AdminProducts() {
@@ -13,6 +13,7 @@ export default function AdminProducts() {
     const [searchTerm, setSearchTerm] = useState('');
     const [filterCategory, setFilterCategory] = useState('');
     const [filterStock, setFilterStock] = useState('all');
+    const [currentUser, setCurrentUser] = useState(null);
 
     useEffect(() => {
         // Check authentication
@@ -24,6 +25,7 @@ export default function AdminProducts() {
             return;
         }
 
+        setCurrentUser(user);
         fetchProducts();
         fetchCategories();
     }, []);
@@ -73,7 +75,28 @@ export default function AdminProducts() {
             toast.success('Product deleted successfully');
             fetchProducts();
         } catch (error) {
-            toast.error('Failed to delete product');
+            toast.error(error.response?.data?.message || 'Failed to delete product');
+        }
+    };
+
+    const handleToggleActive = async (id, name, currentStatus) => {
+        try {
+            const { data } = await axios.put(`/products/${id}/toggle-active`);
+            
+            if (data.success) {
+                toast.success(data.message);
+                
+                // Notify super admin about the change
+                const adminName = currentUser?.name || 'Admin';
+                const statusText = currentStatus ? 'deactivated' : 'activated';
+                toast.info(`📢 ${adminName} ${statusText} "${name}". Super Admin will be notified.`, {
+                    autoClose: 5000
+                });
+                
+                fetchProducts();
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to toggle product status');
         }
     };
 
@@ -274,13 +297,26 @@ export default function AdminProducts() {
                                                         >
                                                             <FiEdit2 />
                                                         </button>
+                                                        
+                                                        {/* Toggle Active/Inactive - Available for all admins */}
                                                         <button
-                                                            onClick={() => handleDelete(product._id, product.name)}
-                                                            className="text-red-600 hover:text-red-900 p-2 hover:bg-red-50 rounded"
-                                                            title="Delete"
+                                                            onClick={() => handleToggleActive(product._id, product.name, product.isActive)}
+                                                            className={`${product.isActive ? 'text-green-600 hover:text-green-900 hover:bg-green-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'} p-2 rounded`}
+                                                            title={product.isActive ? 'Active - Click to Deactivate' : 'Inactive - Click to Activate'}
                                                         >
-                                                            <FiTrash2 />
+                                                            {product.isActive ? <FiToggleRight size={20} /> : <FiToggleLeft size={20} />}
                                                         </button>
+
+                                                        {/* Delete - Only for Super Admin */}
+                                                        {currentUser?.role === 'super-admin' && (
+                                                            <button
+                                                                onClick={() => handleDelete(product._id, product.name)}
+                                                                className="text-red-600 hover:text-red-900 p-2 hover:bg-red-50 rounded"
+                                                                title="Delete"
+                                                            >
+                                                                <FiTrash2 />
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </td>
                                             </tr>
@@ -330,12 +366,21 @@ export default function AdminProducts() {
                                                 <FiEdit2 size={16} />
                                             </button>
                                             <button
-                                                onClick={() => handleDelete(product._id, product.name)}
-                                                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors touch-manipulation"
-                                                title="Delete"
+                                                onClick={() => handleToggleActive(product._id, product.name, product.isActive)}
+                                                className={`p-2 ${product.isActive ? 'text-green-600 hover:bg-green-50' : 'text-gray-600 hover:bg-gray-50'} rounded-lg transition-colors touch-manipulation`}
+                                                title={product.isActive ? 'Active' : 'Inactive'}
                                             >
-                                                <FiTrash2 size={16} />
+                                                {product.isActive ? <FiToggleRight size={16} /> : <FiToggleLeft size={16} />}
                                             </button>
+                                            {currentUser?.role === 'super-admin' && (
+                                                <button
+                                                    onClick={() => handleDelete(product._id, product.name)}
+                                                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors touch-manipulation"
+                                                    title="Delete"
+                                                >
+                                                    <FiTrash2 size={16} />
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                 </div>

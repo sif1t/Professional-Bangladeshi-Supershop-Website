@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { FiArrowLeft, FiEdit2, FiTrash2, FiPlus, FiGrid, FiPackage } from 'react-icons/fi';
+import { FiArrowLeft, FiEdit2, FiTrash2, FiPlus, FiGrid, FiPackage, FiToggleLeft, FiToggleRight } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { API_URL } from '../../lib/api';
 
@@ -11,6 +11,7 @@ export default function AdminCategories() {
     const [loading, setLoading] = useState(true);
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingId, setEditingId] = useState(null);
+    const [currentUser, setCurrentUser] = useState(null);
     const [formData, setFormData] = useState({
         name: '',
         slug: '',
@@ -31,6 +32,7 @@ export default function AdminCategories() {
         if (!token || (user.role !== 'admin' && user.role !== 'super-admin')) {
             router.push('/admin-login');
         }
+        setCurrentUser(user);
     };
 
     const fetchCategories = async () => {
@@ -112,6 +114,37 @@ export default function AdminCategories() {
         setShowAddForm(true);
     };
 
+    const handleToggleActive = async (id, name, currentStatus) => {
+        try {
+            const res = await fetch(`${API_URL}/categories/${id}/toggle-active`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                toast.success(data.message);
+                
+                // Notify super admin about the change
+                const adminName = currentUser?.name || 'Admin';
+                const statusText = currentStatus ? 'deactivated' : 'activated';
+                toast.info(`📢 ${adminName} ${statusText} "${name}". Super Admin will be notified.`, {
+                    autoClose: 5000
+                });
+                
+                fetchCategories();
+            } else {
+                toast.error(data.message || 'Failed to toggle category status');
+            }
+        } catch (error) {
+            console.error('Error toggling category:', error);
+            toast.error('Failed to toggle category status');
+        }
+    };
+
     const handleDelete = async (id) => {
         if (!confirm('Are you sure you want to delete this category? This action cannot be undone.')) {
             return;
@@ -135,7 +168,7 @@ export default function AdminCategories() {
             }
         } catch (error) {
             console.error('Error deleting category:', error);
-            toast.error('Failed to delete category');
+            toast.error(error.response?.data?.message || 'Failed to delete category');
         }
     };
 
@@ -353,12 +386,21 @@ export default function AdminCategories() {
                                                     <FiEdit2 className="w-4 h-4 sm:w-5 sm:h-5" />
                                                 </button>
                                                 <button
-                                                    onClick={() => handleDelete(parent._id)}
-                                                    className="p-1.5 sm:p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                                    title="Delete"
+                                                    onClick={() => handleToggleActive(parent._id, parent.name, parent.isActive)}
+                                                    className={`p-1.5 sm:p-2 ${parent.isActive ? 'text-green-600 hover:bg-green-50' : 'text-gray-600 hover:bg-gray-50'} rounded-lg transition-colors`}
+                                                    title={parent.isActive ? 'Active' : 'Inactive'}
                                                 >
-                                                    <FiTrash2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                                                    {parent.isActive ? <FiToggleRight className="w-4 h-4 sm:w-5 sm:h-5" /> : <FiToggleLeft className="w-4 h-4 sm:w-5 sm:h-5" />}
                                                 </button>
+                                                {currentUser?.role === 'super-admin' && (
+                                                    <button
+                                                        onClick={() => handleDelete(parent._id)}
+                                                        className="p-1.5 sm:p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                        title="Delete"
+                                                    >
+                                                        <FiTrash2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                                                    </button>
+                                                )}
                                             </div>
                                         </div>
 
@@ -381,12 +423,21 @@ export default function AdminCategories() {
                                                                 <FiEdit2 size={14} />
                                                             </button>
                                                             <button
-                                                                onClick={() => handleDelete(sub._id)}
-                                                                className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
-                                                                title="Delete"
+                                                                onClick={() => handleToggleActive(sub._id, sub.name, sub.isActive)}
+                                                                className={`p-1 ${sub.isActive ? 'text-green-600 hover:bg-green-50' : 'text-gray-600 hover:bg-gray-50'} rounded transition-colors`}
+                                                                title={sub.isActive ? 'Active' : 'Inactive'}
                                                             >
-                                                                <FiTrash2 size={14} />
+                                                                {sub.isActive ? <FiToggleRight size={14} /> : <FiToggleLeft size={14} />}
                                                             </button>
+                                                            {currentUser?.role === 'super-admin' && (
+                                                                <button
+                                                                    onClick={() => handleDelete(sub._id)}
+                                                                    className="p-1 text-red-600 hover:bg-red-50 rounded transition-colors"
+                                                                    title="Delete"
+                                                                >
+                                                                    <FiTrash2 size={14} />
+                                                                </button>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 ))}
@@ -420,12 +471,21 @@ export default function AdminCategories() {
                                                 <FiEdit2 />
                                             </button>
                                             <button
-                                                onClick={() => handleDelete(cat._id)}
-                                                className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                                                title="Delete"
+                                                onClick={() => handleToggleActive(cat._id, cat.name, cat.isActive)}
+                                                className={`p-2 ${cat.isActive ? 'text-green-600 hover:bg-green-50' : 'text-gray-600 hover:bg-gray-50'} rounded-lg`}
+                                                title={cat.isActive ? 'Active' : 'Inactive'}
                                             >
-                                                <FiTrash2 />
+                                                {cat.isActive ? <FiToggleRight /> : <FiToggleLeft />}
                                             </button>
+                                            {currentUser?.role === 'super-admin' && (
+                                                <button
+                                                    onClick={() => handleDelete(cat._id)}
+                                                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                                                    title="Delete"
+                                                >
+                                                    <FiTrash2 />
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
