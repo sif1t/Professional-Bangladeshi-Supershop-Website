@@ -23,8 +23,18 @@ export default function AdminUsers() {
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user') || '{}');
 
-        if (!token || (user.role !== 'admin' && user.role !== 'super-admin')) {
+        if (!token) {
             router.push('/admin-login');
+            return;
+        }
+
+        // Only super-admin can access user management
+        if (user.role !== 'super-admin') {
+            toast.error('শুধুমাত্র সুপার অ্যাডমিন ইউজার ম্যানেজমেন্ট অ্যাক্সেস করতে পারবেন', {
+                position: 'top-center',
+                autoClose: 5000
+            });
+            setTimeout(() => router.push('/admin'), 2000);
         }
     }, [router]);
 

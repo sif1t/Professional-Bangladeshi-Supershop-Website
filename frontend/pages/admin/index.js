@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { FiPackage, FiShoppingBag, FiUsers, FiGrid } from 'react-icons/fi';
 
 export default function AdminDashboard() {
     const router = useRouter();
+    const [currentUser, setCurrentUser] = useState(null);
 
     useEffect(() => {
         // Check authentication
@@ -13,6 +14,8 @@ export default function AdminDashboard() {
 
         if (!token || (user.role !== 'admin' && user.role !== 'super-admin')) {
             router.push('/admin-login');
+        } else {
+            setCurrentUser(user);
         }
     }, [router]);
 
@@ -73,22 +76,30 @@ export default function AdminDashboard() {
 
                 {/* Quick Actions Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
-                    {adminLinks.map((link) => {
-                        const Icon = link.icon;
-                        return (
-                            <Link key={link.href} href={link.href} className="bg-white rounded-lg shadow-md p-3 sm:p-6 hover:shadow-lg transition-shadow group">
-                                <div className={`${link.color} w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center mb-2 sm:mb-4 group-hover:scale-110 transition-transform`}>
-                                    <Icon className="text-white text-lg sm:text-2xl" />
-                                </div>
-                                <h3 className="text-sm sm:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
-                                    {link.title}
-                                </h3>
-                                <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">
-                                    {link.description}
-                                </p>
-                            </Link>
-                        );
-                    })}
+                    {adminLinks
+                        .filter(link => {
+                            // Hide Users link for regular admins
+                            if (link.href === '/admin/users' && currentUser?.role !== 'super-admin') {
+                                return false;
+                            }
+                            return true;
+                        })
+                        .map((link) => {
+                            const Icon = link.icon;
+                            return (
+                                <Link key={link.href} href={link.href} className="bg-white rounded-lg shadow-md p-3 sm:p-6 hover:shadow-lg transition-shadow group">
+                                    <div className={`${link.color} w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center mb-2 sm:mb-4 group-hover:scale-110 transition-transform`}>
+                                        <Icon className="text-white text-lg sm:text-2xl" />
+                                    </div>
+                                    <h3 className="text-sm sm:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
+                                        {link.title}
+                                    </h3>
+                                    <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">
+                                        {link.description}
+                                    </p>
+                                </Link>
+                            );
+                        })}
                 </div>
 
                 {/* Quick Guide */}

@@ -222,9 +222,9 @@ router.get('/stats', protect, admin, async (req, res) => {
 /**
  * @route   GET /api/admin/users
  * @desc    Get all users with filters
- * @access  Admin
+ * @access  Super Admin only
  */
-router.get('/users', protect, admin, async (req, res) => {
+router.get('/users', protect, superAdmin, async (req, res) => {
     try {
         const { role, verified, search, page = 1, limit = 50 } = req.query;
 
@@ -287,9 +287,9 @@ router.get('/users', protect, admin, async (req, res) => {
 /**
  * @route   GET /api/admin/users/stats/overview
  * @desc    Get user statistics
- * @access  Admin
+ * @access  Super Admin only
  */
-router.get('/users/stats/overview', protect, admin, async (req, res) => {
+router.get('/users/stats/overview', protect, superAdmin, async (req, res) => {
     try {
         const totalUsers = await User.countDocuments();
         const adminUsers = await User.countDocuments({ role: 'admin' });
@@ -335,9 +335,9 @@ router.get('/users/stats/overview', protect, admin, async (req, res) => {
 /**
  * @route   GET /api/admin/users/:id
  * @desc    Get single user details
- * @access  Admin
+ * @access  Super Admin only
  */
-router.get('/users/:id', protect, admin, async (req, res) => {
+router.get('/users/:id', protect, superAdmin, async (req, res) => {
     try {
         const user = await User.findById(req.params.id)
             .select('-password -emailOTP -mobileOTP -otpExpires');
@@ -447,9 +447,9 @@ router.put('/users/:id/role', protect, superAdmin, async (req, res) => {
 /**
  * @route   PUT /api/admin/users/:id/verification
  * @desc    Manually verify user email/mobile
- * @access  Admin
+ * @access  Super Admin only
  */
-router.put('/users/:id/verification', protect, admin, async (req, res) => {
+router.put('/users/:id/verification', protect, superAdmin, async (req, res) => {
     try {
         const { emailVerified, mobileVerified } = req.body;
 
