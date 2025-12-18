@@ -169,7 +169,26 @@ export default function AdminUsers() {
             const data = await res.json();
 
             if (data.success) {
-                toast.success(data.message || 'ইউজার রোল আপডেট হয়েছে');
+                toast.success(data.message || 'ইউজার রোল আপডেট হয়েছে', {
+                    position: 'top-center',
+                    autoClose: 5000
+                });
+                
+                // Show important message about re-authentication
+                if (data.requiresReauth) {
+                    setTimeout(() => {
+                        toast.info(`⚠️ গুরুত্বপূর্ণ: ${data.user.name} কে নতুন অ্যাক্সেস পেতে লগআউট করে আবার লগইন করতে হবে`, {
+                            position: 'top-center',
+                            autoClose: 8000,
+                            style: {
+                                background: '#FEF3C7',
+                                color: '#92400E',
+                                fontWeight: 'bold'
+                            }
+                        });
+                    }, 1000);
+                }
+                
                 fetchUsers(true);
             } else {
                 toast.error(data.message || 'রোল আপডেট করতে ব্যর্থ');

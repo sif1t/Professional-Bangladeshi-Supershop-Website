@@ -427,12 +427,14 @@ router.put('/users/:id/role', protect, superAdmin, async (req, res) => {
         res.json({
             success: true,
             message: `User role updated from ${oldRole} to ${role} successfully`,
+            requiresReauth: true, // Flag to indicate user needs to re-login
             user: {
                 _id: user._id,
                 name: user.name,
                 email: user.email,
                 mobile: user.mobile,
-                role: user.role
+                role: user.role,
+                oldRole: oldRole
             }
         });
     } catch (error) {
