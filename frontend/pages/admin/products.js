@@ -32,7 +32,8 @@ export default function AdminProducts() {
 
     const fetchProducts = async () => {
         try {
-            const { data } = await axios.get('/products?limit=1000');
+            // For admin, get ALL products including inactive ones
+            const { data } = await axios.get('/products?limit=1000&showAll=true');
             console.log('Products API response:', data);
 
             if (data.success && data.products) {
@@ -82,17 +83,17 @@ export default function AdminProducts() {
     const handleToggleActive = async (id, name, currentStatus) => {
         try {
             const { data } = await axios.put(`/products/${id}/toggle-active`);
-            
+
             if (data.success) {
                 toast.success(data.message);
-                
+
                 // Notify super admin about the change
                 const adminName = currentUser?.name || 'Admin';
                 const statusText = currentStatus ? 'deactivated' : 'activated';
                 toast.info(`📢 ${adminName} ${statusText} "${name}". Super Admin will be notified.`, {
                     autoClose: 5000
                 });
-                
+
                 fetchProducts();
             }
         } catch (error) {
@@ -245,7 +246,7 @@ export default function AdminProducts() {
                                     filteredProducts.map((product) => {
                                         const stockStatus = getStockStatus(product.stock);
                                         return (
-                                            <tr key={product._id} className="hover:bg-gray-50">
+                                            <tr key={product._id} className={`hover:bg-gray-50 ${!product.isActive ? 'bg-gray-100 opacity-60' : ''}`}>
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <div className="flex items-center">
                                                         <img
@@ -254,8 +255,13 @@ export default function AdminProducts() {
                                                             className="h-12 w-12 rounded-lg object-cover"
                                                         />
                                                         <div className="ml-4">
-                                                            <div className="text-sm font-medium text-gray-900">
+                                                            <div className="text-sm font-medium text-gray-900 flex items-center gap-2">
                                                                 {product.name}
+                                                                {!product.isActive && (
+                                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-200 text-gray-600">
+                                                                        Inactive
+                                                                    </span>
+                                                                )}
                                                             </div>
                                                             {product.featured && (
                                                                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
@@ -297,7 +303,7 @@ export default function AdminProducts() {
                                                         >
                                                             <FiEdit2 />
                                                         </button>
-                                                        
+
                                                         {/* Toggle Active/Inactive - Available for all admins */}
                                                         <button
                                                             onClick={() => handleToggleActive(product._id, product.name, product.isActive)}
@@ -339,7 +345,7 @@ export default function AdminProducts() {
                         filteredProducts.map((product) => {
                             const stockStatus = getStockStatus(product.stock);
                             return (
-                                <div key={product._id} className="bg-white rounded-lg shadow-md p-3">
+                                <div key={product._id} className={`bg-white rounded-lg shadow-md p-3 ${!product.isActive ? 'opacity-60 bg-gray-50' : ''}`}>
                                     <div className="flex gap-3">
                                         <img
                                             src={product.images?.[0] || '/placeholder.png'}
@@ -347,7 +353,14 @@ export default function AdminProducts() {
                                             className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
                                         />
                                         <div className="flex-1 min-w-0">
-                                            <h3 className="font-medium text-sm text-gray-900 truncate">{product.name}</h3>
+                                            <div className="flex items-center gap-1">
+                                                <h3 className="font-medium text-sm text-gray-900 truncate">{product.name}</h3>
+                                                {!product.isActive && (
+                                                    <span className="text-xs px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 flex-shrink-0">
+                                                        Inactive
+                                                    </span>
+                                                )}
+                                            </div>
                                             <p className="text-xs text-gray-500 mt-0.5">{product.category?.name || 'N/A'}</p>
                                             <div className="flex items-center gap-2 mt-1">
                                                 <span className="text-sm font-bold text-gray-900">৳{product.price}</span>

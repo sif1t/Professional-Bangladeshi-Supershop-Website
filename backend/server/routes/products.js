@@ -22,10 +22,11 @@ router.get('/', async (req, res, next) => {
             isBuyGetFree,
             sort = '-createdAt',
             search,
+            showAll,
         } = req.query;
 
-        // Build query
-        const query = { isActive: true };
+        // Build query - only filter by isActive if showAll is not true (for admin panel)
+        const query = showAll === 'true' ? {} : { isActive: true };
 
         // Handle category filtering - include subcategories
         if (category) {
