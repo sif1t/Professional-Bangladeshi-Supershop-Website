@@ -14,7 +14,7 @@ export default function AdminLogin() {
         // Check if user is already logged in as admin
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user') || '{}');
-        
+
         if (token && (user.role === 'admin' || user.role === 'super-admin')) {
             router.push('/admin');
         }
@@ -30,7 +30,12 @@ export default function AdminLogin() {
                 password,
             });
 
+            console.log('Login response:', response.data);
+
             const { token, user } = response.data;
+
+            console.log('Token:', token);
+            console.log('User:', user);
 
             // Check if user is admin or super-admin
             if (user.role !== 'admin' && user.role !== 'super-admin') {
@@ -40,8 +45,10 @@ export default function AdminLogin() {
             }
 
             // Store token and user data
+            console.log('Storing to localStorage...');
             localStorage.setItem('token', token);
             localStorage.setItem('user', JSON.stringify(user));
+            console.log('Stored user:', localStorage.getItem('user'));
 
             toast.success(`স্বাগতম ${user.name}!`);
 
