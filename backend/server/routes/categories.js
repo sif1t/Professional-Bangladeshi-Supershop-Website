@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Category = require('../models/Category');
-const { protect, admin } = require('../middleware/auth');
+const { protect, admin, superAdmin } = require('../middleware/auth');
 
 // @route   GET /api/categories
 // @desc    Get all categories with hierarchy
@@ -198,7 +198,33 @@ router.put('/:id', protect, admin, async (req, res, next) => {
 // @route   DELETE /api/categories/:id
 // @desc    Delete a category (Admin only)
 // @access  Private/Admin
-router.delete('/:id', protect, admin, async (req, res, next) => {
+// Toggle category active status (Admin can disable/enable)
+router.put('/:id/toggle-active', protect, admin, async (req, res, next) => {
+    try {
+        const category = await Category.findById(req.params.id);
+
+        if (!category) {
+            return res.status(404).json({
+                success: false,
+                message: 'Category not found',
+            });
+        }
+
+        category.isActive = !category.isActive;
+        await category.save();
+
+        res.json({
+            success: true,
+            message: category.isActive ? 'Category activated' : 'Category deactivated',
+            category,
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// Delete category (Super Admin only)
+router.delete('/:id', protect, superAdmin, async (req, res, next) => {
     try {
         const category = await Category.findById(req.params.id);
 

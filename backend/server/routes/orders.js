@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Order = require('../models/Order');
 const Product = require('../models/Product');
-const { protect, admin } = require('../middleware/auth');
+const { protect, admin, superAdmin } = require('../middleware/auth');
 
 // @route   POST /api/orders
 // @desc    Create a new order
@@ -368,7 +368,8 @@ router.put('/:id/payment', protect, admin, async (req, res, next) => {
 // @route   DELETE /api/orders/:id
 // @desc    Delete order (Admin only)
 // @access  Private/Admin
-router.delete('/:id', protect, admin, async (req, res, next) => {
+// Delete order (Super Admin only - admins cannot delete orders)
+router.delete('/:id', protect, superAdmin, async (req, res, next) => {
     try {
         const order = await Order.findById(req.params.id);
 

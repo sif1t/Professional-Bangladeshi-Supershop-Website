@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Product = require('../models/Product');
-const { protect, admin } = require('../middleware/auth');
+const { protect, admin, superAdmin } = require('../middleware/auth');
 
 // @route   GET /api/products
 // @desc    Get all products with filtering, sorting, and pagination
@@ -292,7 +292,33 @@ router.put('/:id', protect, admin, async (req, res, next) => {
 // @route   DELETE /api/products/:id
 // @desc    Delete a product (Admin only)
 // @access  Private/Admin
-router.delete('/:id', protect, admin, async (req, res, next) => {
+// Toggle product active status (Admin can disable/enable)
+router.put('/:id/toggle-active', protect, admin, async (req, res, next) => {
+    try {
+        const product = await Product.findById(req.params.id);
+
+        if (!product) {
+            return res.status(404).json({
+                success: false,
+                message: 'Product not found',
+            });
+        }
+
+        product.isActive = !product.isActive;
+        await product.save();
+
+        res.json({
+            success: true,
+            message: product.isActive ? 'Product activated' : 'Product deactivated',
+            product,
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// Delete product (Super Admin only)
+router.delete('/:id', protect, superAdmin, async (req, res, next) => {
     try {
         const product = await Product.findById(req.params.id);
 
