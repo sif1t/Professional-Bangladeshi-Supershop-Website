@@ -13,6 +13,9 @@ export default function AdminDashboard() {
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user') || '{}');
 
+        console.log('Current user from localStorage:', user);
+        console.log('User role:', user.role);
+
         if (!token || (user.role !== 'admin' && user.role !== 'super-admin')) {
             router.push('/admin-login');
         } else {
@@ -86,8 +89,12 @@ export default function AdminDashboard() {
                         {adminLinks
                             .filter(link => {
                                 // Hide Users link for regular admins
-                                if (link.href === '/admin/users' && currentUser?.role !== 'super-admin') {
-                                    return false;
+                                if (link.href === '/admin/users') {
+                                    console.log('Checking Users link - currentUser:', currentUser);
+                                    console.log('Role check:', currentUser?.role, 'Is super-admin?', currentUser?.role === 'super-admin');
+                                    if (currentUser?.role !== 'super-admin') {
+                                        return false;
+                                    }
                                 }
                                 return true;
                             })
