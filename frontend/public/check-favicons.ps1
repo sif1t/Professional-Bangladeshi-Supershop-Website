@@ -34,7 +34,8 @@ $allExist = $true
 foreach ($file in $files) {
     if (Test-Path $file) {
         Write-Host "✓ $file exists" -ForegroundColor Green
-    } else {
+    }
+    else {
         Write-Host "✗ $file missing" -ForegroundColor Red
         $allExist = $false
     }
@@ -44,7 +45,8 @@ if ($allExist) {
     Write-Host ""
     Write-Host "All favicon files are present! ✓" -ForegroundColor Green
     Write-Host "Run 'git add *.png && git commit -m \"Add favicon files\" && git push' to deploy"
-} else {
+}
+else {
     Write-Host ""
     Write-Host "Please generate and add the missing favicon files." -ForegroundColor Yellow
 }

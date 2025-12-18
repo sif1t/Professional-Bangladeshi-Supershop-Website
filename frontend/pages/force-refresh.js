@@ -8,7 +8,7 @@ export default function ForceLogoutPage() {
         // Clear all auth data
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        
+
         // Redirect to login
         setTimeout(() => {
             router.push('/admin-login?message=Please login again to refresh your access');

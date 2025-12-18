@@ -17,7 +17,7 @@ const listUsers = async () => {
 
         console.log('\n=== REGISTERED USERS ===');
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        
+
         if (users.length === 0) {
             console.log('❌ No users found. Please register at least one user first.');
             console.log('\nTo register: https://bd-supershop.vercel.app/register');
@@ -28,13 +28,13 @@ const listUsers = async () => {
                 console.log(`   📱 Mobile: ${user.mobile}`);
                 console.log(`   👤 Role: ${user.role}`);
             });
-            
+
             console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
             console.log(`Total users in database: ${totalUsers}`);
             console.log('\nTo make someone super admin, run:');
             console.log('node make-super-admin.js <email-or-mobile>');
         }
-        
+
         console.log('');
         process.exit(0);
     } catch (error) {

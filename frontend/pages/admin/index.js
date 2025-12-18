@@ -6,6 +6,7 @@ import { FiPackage, FiShoppingBag, FiUsers, FiGrid } from 'react-icons/fi';
 export default function AdminDashboard() {
     const router = useRouter();
     const [currentUser, setCurrentUser] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         // Check authentication
@@ -16,6 +17,7 @@ export default function AdminDashboard() {
             router.push('/admin-login');
         } else {
             setCurrentUser(user);
+            setIsLoading(false);
         }
     }, [router]);
 
@@ -75,32 +77,38 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Quick Actions Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
-                    {adminLinks
-                        .filter(link => {
-                            // Hide Users link for regular admins
-                            if (link.href === '/admin/users' && currentUser?.role !== 'super-admin') {
-                                return false;
-                            }
-                            return true;
-                        })
-                        .map((link) => {
-                            const Icon = link.icon;
-                            return (
-                                <Link key={link.href} href={link.href} className="bg-white rounded-lg shadow-md p-3 sm:p-6 hover:shadow-lg transition-shadow group">
-                                    <div className={`${link.color} w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center mb-2 sm:mb-4 group-hover:scale-110 transition-transform`}>
-                                        <Icon className="text-white text-lg sm:text-2xl" />
-                                    </div>
-                                    <h3 className="text-sm sm:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
-                                        {link.title}
-                                    </h3>
-                                    <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">
-                                        {link.description}
-                                    </p>
-                                </Link>
-                            );
-                        })}
-                </div>
+                {isLoading ? (
+                    <div className="flex justify-center items-center py-12">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
+                        {adminLinks
+                            .filter(link => {
+                                // Hide Users link for regular admins
+                                if (link.href === '/admin/users' && currentUser?.role !== 'super-admin') {
+                                    return false;
+                                }
+                                return true;
+                            })
+                            .map((link) => {
+                                const Icon = link.icon;
+                                return (
+                                    <Link key={link.href} href={link.href} className="bg-white rounded-lg shadow-md p-3 sm:p-6 hover:shadow-lg transition-shadow group">
+                                        <div className={`${link.color} w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center mb-2 sm:mb-4 group-hover:scale-110 transition-transform`}>
+                                            <Icon className="text-white text-lg sm:text-2xl" />
+                                        </div>
+                                        <h3 className="text-sm sm:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">
+                                            {link.title}
+                                        </h3>
+                                        <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">
+                                            {link.description}
+                                        </p>
+                                    </Link>
+                                );
+                            })}
+                    </div>
+                )}
 
                 {/* Quick Guide */}
                 <div className="bg-gradient-to-r from-green-50 to-blue-50 border-l-4 border-green-500 rounded-lg p-4 sm:p-6">

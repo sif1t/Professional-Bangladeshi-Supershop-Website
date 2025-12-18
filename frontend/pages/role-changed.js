@@ -149,7 +149,7 @@ export default function RoleChangedPage() {
                             </button>
                         </Link>
                     )}
-                    
+
                     <Link href="/" className="block w-full">
                         <button className="w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition">
                             🏠 হোমপেজে ফিরে যান
