@@ -680,4 +680,64 @@ router.put('/action-logs/mark-all-read', protect, superAdmin, async (req, res) =
     }
 });
 
+/**
+ * @route   DELETE /api/admin/action-logs/:id
+ * @desc    Delete action log (Super Admin only)
+ * @access  Super Admin
+ */
+router.delete('/action-logs/:id', protect, superAdmin, async (req, res) => {
+    try {
+        const log = await ActionLog.findByIdAndDelete(req.params.id);
+
+        if (!log) {
+            return res.status(404).json({
+                success: false,
+                message: 'Action log not found'
+            });
+        }
+
+        res.json({
+            success: true,
+            message: 'Action log deleted successfully'
+        });
+    } catch (error) {
+        console.error('Error deleting log:', error);
+        res.status(500).json({
+            success: false,
+            message: error.message || 'Failed to delete log'
+        });
+    }
+});
+
+/**
+ * @route   DELETE /api/admin/action-logs/bulk-delete
+ * @desc    Delete multiple action logs (Super Admin only)
+ * @access  Super Admin
+ */
+router.delete('/action-logs/bulk-delete', protect, superAdmin, async (req, res) => {
+    try {
+        const { ids } = req.body;
+
+        if (!ids || !Array.isArray(ids) || ids.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide an array of log IDs'
+            });
+        }
+
+        const result = await ActionLog.deleteMany({ _id: { $in: ids } });
+
+        res.json({
+            success: true,
+            message: `Deleted ${result.deletedCount} action logs`
+        });
+    } catch (error) {
+        console.error('Error deleting logs:', error);
+        res.status(500).json({
+            success: false,
+            message: error.message || 'Failed to delete logs'
+        });
+    }
+});
+
 module.exports = router;

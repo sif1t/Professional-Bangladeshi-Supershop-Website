@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { FiArrowLeft, FiEdit2, FiTrash2, FiPlus, FiGrid, FiPackage, FiToggleLeft, FiToggleRight } from 'react-icons/fi';
+import { FiArrowLeft, FiEdit2, FiTrash2, FiPlus, FiGrid, FiPackage, FiToggleLeft, FiToggleRight, FiCheckSquare, FiSquare } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { API_URL } from '../../lib/api';
 
@@ -12,6 +12,7 @@ export default function AdminCategories() {
     const [showAddForm, setShowAddForm] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [currentUser, setCurrentUser] = useState(null);
+    const [selectedCategories, setSelectedCategories] = useState([]);
     const [formData, setFormData] = useState({
         name: '',
         slug: '',
@@ -203,6 +204,60 @@ export default function AdminCategories() {
         setShowAddForm(false);
     };
 
+    const toggleCategorySelection = (categoryId) => {
+        setSelectedCategories(prev => 
+            prev.includes(categoryId)
+                ? prev.filter(id => id !== categoryId)
+                : [...prev, categoryId]
+        );
+    };
+
+    const toggleSelectAll = () => {
+        if (selectedCategories.length === categories.length) {
+            setSelectedCategories([]);
+        } else {
+            setSelectedCategories(categories.map(cat => cat._id));
+        }
+    };
+
+    const handleBulkAction = async (action) => {
+        if (selectedCategories.length === 0) {
+            toast.error('Please select at least one category');
+            return;
+        }
+
+        if (!confirm(`Are you sure you want to ${action} ${selectedCategories.length} categories?`)) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_URL}/categories/bulk-update`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({
+                    categoryIds: selectedCategories,
+                    action: action
+                })
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                toast.success(data.message);
+                setSelectedCategories([]);
+                fetchCategories();
+            } else {
+                toast.error(data.message || `Failed to ${action} categories`);
+            }
+        } catch (error) {
+            console.error(`Error ${action}ing categories:`, error);
+            toast.error(`Failed to ${action} categories`);
+        }
+    };
+
     const parentCategories = categories.filter(cat => !cat.parent);
     const getSubcategories = (parentId) => {
         return categories.filter(cat => cat.parent?._id === parentId);
@@ -354,7 +409,50 @@ export default function AdminCategories() {
 
                 {/* Categories List */}
                 <div className="bg-white rounded-lg shadow-md p-4 sm:p-6">
-                    <h2 className="text-lg sm:text-xl font-semibold mb-4">All Categories ({categories.length})</h2>
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg sm:text-xl font-semibold">All Categories ({categories.length})</h2>
+                        {selectedCategories.length > 0 && (
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm text-gray-600">
+                                    {selectedCategories.length} selected
+                                </span>
+                                <button
+                                    onClick={() => handleBulkAction('activate')}
+                                    className="px-3 py-1 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 text-sm font-medium transition-colors"
+                                >
+                                    Activate Selected
+                                </button>
+                                <button
+                                    onClick={() => handleBulkAction('deactivate')}
+                                    className="px-3 py-1 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium transition-colors"
+                                >
+                                    Deactivate Selected
+                                </button>
+                                <button
+                                    onClick={() => setSelectedCategories([])}
+                                    className="px-3 py-1 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 text-sm font-medium transition-colors"
+                                >
+                                    Clear
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {categories.length > 0 && (
+                        <div className="mb-4">
+                            <button
+                                onClick={toggleSelectAll}
+                                className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
+                            >
+                                {selectedCategories.length === categories.length ? (
+                                    <FiCheckSquare className="text-green-600" />
+                                ) : (
+                                    <FiSquare />
+                                )}
+                                {selectedCategories.length === categories.length ? 'Deselect All' : 'Select All'}
+                            </button>
+                        </div>
+                    )}
 
                     {categories.length === 0 ? (
                         <div className="text-center py-12">
@@ -378,13 +476,23 @@ export default function AdminCategories() {
                                         {/* Parent Category */}
                                         <div className="flex items-start sm:items-center justify-between mb-3 gap-2">
                                             <div className="flex items-start sm:items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                                                {/* Checkbox for bulk selection */}
+                                                <button
+                                                    onClick={() => toggleCategorySelection(parent._id)}
+                                                    className="flex-shrink-0 text-gray-600 hover:text-green-600"
+                                                >
+                                                    {selectedCategories.includes(parent._id) ? (
+                                                        <FiCheckSquare className="text-green-600" size={20} />
+                                                    ) : (
+                                                        <FiSquare size={20} />
+                                                    )}
+                                                </button>
                                                 {/* Active/Inactive Badge */}
                                                 <div className="flex-shrink-0">
-                                                    <span className={`px-2 py-1 text-xs font-medium rounded ${
-                                                        parent.isActive 
-                                                            ? 'bg-green-100 text-green-800' 
+                                                    <span className={`px-2 py-1 text-xs font-medium rounded ${parent.isActive
+                                                            ? 'bg-green-100 text-green-800'
                                                             : 'bg-gray-200 text-gray-700'
-                                                    }`}>
+                                                        }`}>
                                                         {parent.isActive ? 'Active' : 'Inactive'}
                                                     </span>
                                                 </div>
@@ -439,11 +547,20 @@ export default function AdminCategories() {
                                                 {subcategories.map(sub => (
                                                     <div key={sub._id} className={`flex items-center justify-between py-2 gap-2 rounded px-2 ${!sub.isActive ? 'bg-gray-100' : ''}`}>
                                                         <div className="flex items-center gap-1 sm:gap-2 flex-1 min-w-0">
-                                                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${
-                                                                sub.isActive 
-                                                                    ? 'bg-green-100 text-green-800' 
+                                                            <button
+                                                                onClick={() => toggleCategorySelection(sub._id)}
+                                                                className="flex-shrink-0 text-gray-600 hover:text-green-600"
+                                                            >
+                                                                {selectedCategories.includes(sub._id) ? (
+                                                                    <FiCheckSquare className="text-green-600" size={16} />
+                                                                ) : (
+                                                                    <FiSquare size={16} />
+                                                                )}
+                                                            </button>
+                                                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${sub.isActive
+                                                                    ? 'bg-green-100 text-green-800'
                                                                     : 'bg-gray-200 text-gray-700'
-                                                            }`}>
+                                                                }`}>
                                                                 {sub.isActive ? 'Active' : 'Inactive'}
                                                             </span>
                                                             <FiPackage className="text-gray-400 flex-shrink-0 w-3 h-3 sm:w-4 sm:h-4" />
@@ -488,11 +605,20 @@ export default function AdminCategories() {
                                 <div key={cat._id} className={`border rounded-lg p-4 ${!cat.isActive ? 'bg-gray-50 border-gray-300' : 'border-gray-200'}`}>
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
-                                            <span className={`px-2 py-1 text-xs font-medium rounded ${
-                                                cat.isActive 
-                                                    ? 'bg-green-100 text-green-800' 
+                                            <button
+                                                onClick={() => toggleCategorySelection(cat._id)}
+                                                className="flex-shrink-0 text-gray-600 hover:text-green-600"
+                                            >
+                                                {selectedCategories.includes(cat._id) ? (
+                                                    <FiCheckSquare className="text-green-600" size={20} />
+                                                ) : (
+                                                    <FiSquare size={20} />
+                                                )}
+                                            </button>
+                                            <span className={`px-2 py-1 text-xs font-medium rounded ${cat.isActive
+                                                    ? 'bg-green-100 text-green-800'
                                                     : 'bg-gray-200 text-gray-700'
-                                            }`}>
+                                                }`}>
                                                 {cat.isActive ? 'Active' : 'Inactive'}
                                             </span>
                                             <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">

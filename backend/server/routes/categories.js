@@ -273,4 +273,60 @@ router.delete('/:id', protect, superAdmin, async (req, res, next) => {
     }
 });
 
-module.exports = router;
+// @route   PUT /api/categories/bulk-update
+// @desc    Bulk update categories (activate/deactivate multiple)
+// @access  Admin
+router.put('/bulk-update', protect, admin, async (req, res, next) => {
+    try {
+        const { categoryIds, action } = req.body;
+
+        if (!categoryIds || !Array.isArray(categoryIds) || categoryIds.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide an array of category IDs'
+            });
+        }
+
+        if (!action || !['activate', 'deactivate'].includes(action)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide a valid action (activate or deactivate)'
+            });
+        }
+
+        const isActive = action === 'activate';
+        
+        // Update all categories
+        const result = await Category.updateMany(
+            { _id: { $in: categoryIds } },
+            { isActive }
+        );
+
+        // Create action log for bulk update
+        const categories = await Category.find({ _id: { $in: categoryIds } }).select('name');
+        const categoryNames = categories.map(cat => cat.name).join(', ');
+
+        await ActionLog.create({
+            adminId: req.user._id,
+            adminName: req.user.name,
+            adminEmail: req.user.email,
+            action: action,
+            resourceType: 'category',
+            resourceId: null, // bulk action, no single resource
+            resourceName: `${result.modifiedCount} categories`,
+            message: `${req.user.name} ${action}d ${result.modifiedCount} categories: ${categoryNames}`,
+            previousState: null,
+            newState: { isActive }
+        });
+
+        res.status(200).json({
+            success: true,
+            message: `Successfully ${action}d ${result.modifiedCount} categories`,
+            count: result.modifiedCount
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+module.exports = router;module.exports = router;

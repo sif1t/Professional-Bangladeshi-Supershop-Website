@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { FiArrowLeft, FiBell, FiPackage, FiGrid, FiCheckCircle, FiClock } from 'react-icons/fi';
+import { FiArrowLeft, FiBell, FiPackage, FiGrid, FiCheckCircle, FiClock, FiTrash2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { API_URL } from '../../lib/api';
 
@@ -94,6 +94,33 @@ export default function ActionLogs() {
         } catch (error) {
             console.error('Error marking all as read:', error);
             toast.error('Failed to mark all as read');
+        }
+    };
+
+    const deleteLog = async (id) => {
+        if (!confirm('Are you sure you want to delete this action log? This cannot be undone.')) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_URL}/admin/action-logs/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                toast.success('Action log deleted successfully');
+                fetchLogs();
+            } else {
+                toast.error(data.message || 'Failed to delete action log');
+            }
+        } catch (error) {
+            console.error('Error deleting log:', error);
+            toast.error('Failed to delete action log');
         }
     };
 
@@ -269,14 +296,24 @@ export default function ActionLogs() {
                                             </div>
                                         </div>
                                     </div>
-                                    {!log.isRead && (
+                                    <div className="flex flex-col gap-2 ml-4">
+                                        {!log.isRead && (
+                                            <button
+                                                onClick={() => markAsRead(log._id)}
+                                                className="px-3 py-1 text-green-600 hover:bg-green-50 rounded-lg text-sm font-medium transition-colors"
+                                            >
+                                                Mark as Read
+                                            </button>
+                                        )}
                                         <button
-                                            onClick={() => markAsRead(log._id)}
-                                            className="ml-4 text-green-600 hover:text-green-800 text-sm font-medium"
+                                            onClick={() => deleteLog(log._id)}
+                                            className="px-3 py-1 text-red-600 hover:bg-red-50 rounded-lg text-sm font-medium flex items-center gap-1 transition-colors"
+                                            title="Delete log"
                                         >
-                                            Mark as Read
+                                            <FiTrash2 size={14} />
+                                            Delete
                                         </button>
-                                    )}
+                                    </div>
                                 </div>
                             </div>
                         ))
