@@ -25,6 +25,21 @@ export default function AdminCategories() {
         fetchCategories();
     }, []);
 
+    useEffect(() => {
+        // Check if there's an edit query parameter to auto-open edit form
+        const { edit } = router.query;
+        if (edit && categories.length > 0) {
+            const categoryToEdit = categories.find(cat => cat._id === edit);
+            if (categoryToEdit) {
+                handleEdit(categoryToEdit);
+                // Scroll to the form
+                setTimeout(() => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 100);
+            }
+        }
+    }, [router.query, categories]);
+
     const checkAuth = () => {
         const token = localStorage.getItem('token');
         const user = JSON.parse(localStorage.getItem('user') || '{}');

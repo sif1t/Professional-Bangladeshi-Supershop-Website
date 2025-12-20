@@ -121,6 +121,17 @@ export default function ActionLogs() {
         }
     };
 
+    const getResourceLink = (resourceType, resourceId) => {
+        switch (resourceType) {
+            case 'product':
+                return `/admin/edit-product/${resourceId}`;
+            case 'category':
+                return `/admin/categories?edit=${resourceId}`;
+            default:
+                return null;
+        }
+    };
+
     if (loading) {
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -231,7 +242,18 @@ export default function ActionLogs() {
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-gray-900 font-medium mb-2">{log.message}</p>
+                                            <div className="mb-2">
+                                                <span className="text-gray-900 font-medium">{log.message}</span>
+                                                {log.resourceId && (
+                                                    <Link 
+                                                        href={getResourceLink(log.resourceType, log.resourceId)}
+                                                        className="ml-2 text-green-600 hover:text-green-800 hover:underline inline-flex items-center"
+                                                        title={`View ${log.resourceType}`}
+                                                    >
+                                                        → View {log.resourceType}
+                                                    </Link>
+                                                )}
+                                            </div>
                                             <div className="flex items-center text-sm text-gray-600 space-x-4">
                                                 <span className="flex items-center">
                                                     <FiClock className="mr-1" />
