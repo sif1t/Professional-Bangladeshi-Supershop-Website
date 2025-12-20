@@ -295,7 +295,7 @@ router.put('/bulk-update', protect, admin, async (req, res, next) => {
         }
 
         const isActive = action === 'activate';
-        
+
         // Update all categories
         const result = await Category.updateMany(
             { _id: { $in: categoryIds } },
@@ -329,4 +329,4 @@ router.put('/bulk-update', protect, admin, async (req, res, next) => {
     }
 });
 
-module.exports = router;module.exports = router;
+module.exports = router; module.exports = router;

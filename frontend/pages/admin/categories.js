@@ -205,7 +205,7 @@ export default function AdminCategories() {
     };
 
     const toggleCategorySelection = (categoryId) => {
-        setSelectedCategories(prev => 
+        setSelectedCategories(prev =>
             prev.includes(categoryId)
                 ? prev.filter(id => id !== categoryId)
                 : [...prev, categoryId]
@@ -490,8 +490,8 @@ export default function AdminCategories() {
                                                 {/* Active/Inactive Badge */}
                                                 <div className="flex-shrink-0">
                                                     <span className={`px-2 py-1 text-xs font-medium rounded ${parent.isActive
-                                                            ? 'bg-green-100 text-green-800'
-                                                            : 'bg-gray-200 text-gray-700'
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : 'bg-gray-200 text-gray-700'
                                                         }`}>
                                                         {parent.isActive ? 'Active' : 'Inactive'}
                                                     </span>
@@ -558,8 +558,8 @@ export default function AdminCategories() {
                                                                 )}
                                                             </button>
                                                             <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${sub.isActive
-                                                                    ? 'bg-green-100 text-green-800'
-                                                                    : 'bg-gray-200 text-gray-700'
+                                                                ? 'bg-green-100 text-green-800'
+                                                                : 'bg-gray-200 text-gray-700'
                                                                 }`}>
                                                                 {sub.isActive ? 'Active' : 'Inactive'}
                                                             </span>
@@ -616,8 +616,8 @@ export default function AdminCategories() {
                                                 )}
                                             </button>
                                             <span className={`px-2 py-1 text-xs font-medium rounded ${cat.isActive
-                                                    ? 'bg-green-100 text-green-800'
-                                                    : 'bg-gray-200 text-gray-700'
+                                                ? 'bg-green-100 text-green-800'
+                                                : 'bg-gray-200 text-gray-700'
                                                 }`}>
                                                 {cat.isActive ? 'Active' : 'Inactive'}
                                             </span>

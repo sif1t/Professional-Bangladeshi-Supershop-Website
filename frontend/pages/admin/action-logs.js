@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { FiArrowLeft, FiBell, FiPackage, FiGrid, FiCheckCircle, FiClock, FiTrash2 } from 'react-icons/fi';
+import { FiArrowLeft, FiBell, FiPackage, FiGrid, FiCheckCircle, FiClock, FiTrash2, FiCheckSquare, FiSquare } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { API_URL } from '../../lib/api';
 
@@ -10,6 +10,7 @@ export default function ActionLogs() {
     const [logs, setLogs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [unreadCount, setUnreadCount] = useState(0);
+    const [selectedLogs, setSelectedLogs] = useState([]);
     const [filter, setFilter] = useState({
         resourceType: 'all',
         isRead: 'all'
@@ -124,6 +125,57 @@ export default function ActionLogs() {
         }
     };
 
+    const toggleLogSelection = (logId) => {
+        setSelectedLogs(prev => 
+            prev.includes(logId)
+                ? prev.filter(id => id !== logId)
+                : [...prev, logId]
+        );
+    };
+
+    const toggleSelectAll = () => {
+        if (selectedLogs.length === logs.length) {
+            setSelectedLogs([]);
+        } else {
+            setSelectedLogs(logs.map(log => log._id));
+        }
+    };
+
+    const handleBulkDelete = async () => {
+        if (selectedLogs.length === 0) {
+            toast.error('Please select at least one log to delete');
+            return;
+        }
+
+        if (!confirm(`Are you sure you want to delete ${selectedLogs.length} action logs? This cannot be undone.`)) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_URL}/admin/action-logs/bulk-delete`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ ids: selectedLogs })
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                toast.success(data.message);
+                setSelectedLogs([]);
+                fetchLogs();
+            } else {
+                toast.error(data.message || 'Failed to delete action logs');
+            }
+        } catch (error) {
+            console.error('Error deleting logs:', error);
+            toast.error('Failed to delete action logs');
+        }
+    };
+
     const getResourceIcon = (type) => {
         switch (type) {
             case 'product':
@@ -149,6 +201,8 @@ export default function ActionLogs() {
     };
 
     const getResourceLink = (resourceType, resourceId) => {
+        if (!resourceId) return null;
+        
         switch (resourceType) {
             case 'product':
                 return `/admin/edit-product/${resourceId}`;
@@ -237,6 +291,48 @@ export default function ActionLogs() {
                 </div>
 
                 {/* Logs List */}
+                <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-xl font-semibold">Action Logs ({logs.length})</h2>
+                        {selectedLogs.length > 0 && (
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm text-gray-600">
+                                    {selectedLogs.length} selected
+                                </span>
+                                <button
+                                    onClick={handleBulkDelete}
+                                    className="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 text-sm font-medium transition-colors flex items-center gap-1"
+                                >
+                                    <FiTrash2 size={14} />
+                                    Delete Selected
+                                </button>
+                                <button
+                                    onClick={() => setSelectedLogs([])}
+                                    className="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium transition-colors"
+                                >
+                                    Clear
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {logs.length > 0 && (
+                        <div className="mb-4">
+                            <button
+                                onClick={toggleSelectAll}
+                                className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
+                            >
+                                {selectedLogs.length === logs.length ? (
+                                    <FiCheckSquare className="text-green-600" />
+                                ) : (
+                                    <FiSquare />
+                                )}
+                                {selectedLogs.length === logs.length ? 'Deselect All' : 'Select All'}
+                            </button>
+                        </div>
+                    )}
+                </div>
+
                 <div className="space-y-4">
                     {logs.length === 0 ? (
                         <div className="bg-white rounded-lg shadow-md p-12 text-center">
@@ -252,6 +348,16 @@ export default function ActionLogs() {
                             >
                                 <div className="flex items-start justify-between">
                                     <div className="flex items-start space-x-4 flex-1">
+                                        <button
+                                            onClick={() => toggleLogSelection(log._id)}
+                                            className="flex-shrink-0 text-gray-600 hover:text-green-600 mt-1"
+                                        >
+                                            {selectedLogs.includes(log._id) ? (
+                                                <FiCheckSquare className="text-green-600" size={20} />
+                                            ) : (
+                                                <FiSquare size={20} />
+                                            )}
+                                        </button>
                                         <div className="flex-shrink-0 mt-1">
                                             {getResourceIcon(log.resourceType)}
                                         </div>
