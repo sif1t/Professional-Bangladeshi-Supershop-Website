@@ -61,7 +61,7 @@ exports.admin = (req, res, next) => {
 // Super Admin middleware - only super-admin
 exports.superAdmin = (req, res, next) => {
     console.log('SuperAdmin middleware - User:', req.user?.email, 'Role:', req.user?.role);
-
+    
     if (req.user && req.user.role === 'super-admin') {
         next();
     } else {

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Product = require('../models/Product');
+const ActionLog = require('../models/ActionLog');
 const { protect, admin, superAdmin } = require('../middleware/auth');
 
 // @route   GET /api/products
@@ -305,8 +306,23 @@ router.put('/:id/toggle-active', protect, admin, async (req, res, next) => {
             });
         }
 
+        const previousState = product.isActive;
         product.isActive = !product.isActive;
         await product.save();
+
+        // Create action log for super admin
+        await ActionLog.create({
+            adminId: req.user._id,
+            adminName: req.user.name,
+            adminEmail: req.user.email,
+            action: product.isActive ? 'activate' : 'deactivate',
+            resourceType: 'product',
+            resourceId: product._id,
+            resourceName: product.name,
+            message: `${req.user.name} ${product.isActive ? 'activated' : 'deactivated'} product "${product.name}"`,
+            previousState: { isActive: previousState },
+            newState: { isActive: product.isActive },
+        });
 
         res.json({
             success: true,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { FiPackage, FiShoppingBag, FiUsers, FiGrid } from 'react-icons/fi';
+import { FiPackage, FiShoppingBag, FiUsers, FiGrid, FiBell } from 'react-icons/fi';
 
 export default function AdminDashboard() {
     const router = useRouter();
@@ -59,6 +59,15 @@ export default function AdminDashboard() {
             icon: FiUsers,
             href: '/admin/users',
             color: 'bg-pink-500',
+            superAdminOnly: true,
+        },
+        {
+            title: 'Action Logs',
+            description: 'View admin activity logs',
+            icon: FiBell,
+            href: '/admin/action-logs',
+            color: 'bg-yellow-500',
+            superAdminOnly: true,
         },
     ];
 
@@ -88,13 +97,9 @@ export default function AdminDashboard() {
                     <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
                         {adminLinks
                             .filter(link => {
-                                // Hide Users link for regular admins
-                                if (link.href === '/admin/users') {
-                                    console.log('Checking Users link - currentUser:', currentUser);
-                                    console.log('Role check:', currentUser?.role, 'Is super-admin?', currentUser?.role === 'super-admin');
-                                    if (currentUser?.role !== 'super-admin') {
-                                        return false;
-                                    }
+                                // Hide super-admin only links for regular admins
+                                if (link.superAdminOnly && currentUser?.role !== 'super-admin') {
+                                    return false;
                                 }
                                 return true;
                             })

@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Category = require('../models/Category');
+const ActionLog = require('../models/ActionLog');
 const { protect, admin, superAdmin } = require('../middleware/auth');
 
 // @route   GET /api/categories
@@ -210,8 +211,23 @@ router.put('/:id/toggle-active', protect, admin, async (req, res, next) => {
             });
         }
 
+        const previousState = category.isActive;
         category.isActive = !category.isActive;
         await category.save();
+
+        // Create action log for super admin
+        await ActionLog.create({
+            adminId: req.user._id,
+            adminName: req.user.name,
+            adminEmail: req.user.email,
+            action: category.isActive ? 'activate' : 'deactivate',
+            resourceType: 'category',
+            resourceId: category._id,
+            resourceName: category.name,
+            message: `${req.user.name} ${category.isActive ? 'activated' : 'deactivated'} category "${category.name}"`,
+            previousState: { isActive: previousState },
+            newState: { isActive: category.isActive },
+        });
 
         res.json({
             success: true,

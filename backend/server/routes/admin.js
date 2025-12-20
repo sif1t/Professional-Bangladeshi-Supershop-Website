@@ -3,6 +3,7 @@ const router = express.Router();
 const { protect, admin, superAdmin } = require('../middleware/auth');
 const Order = require('../models/Order');
 const User = require('../models/User');
+const ActionLog = require('../models/ActionLog');
 
 /** 
  * @route   GET /api/admin/manual-payments
@@ -569,6 +570,112 @@ router.get('/permissions', protect, admin, async (req, res) => {
         res.status(500).json({
             success: false,
             message: error.message || 'Failed to fetch permissions'
+        });
+    }
+});
+
+/**
+ * @route   GET /api/admin/action-logs
+ * @desc    Get all action logs (Super Admin only)
+ * @access  Super Admin
+ */
+router.get('/action-logs', protect, superAdmin, async (req, res) => {
+    try {
+        const { page = 1, limit = 50, resourceType, isRead } = req.query;
+
+        const query = {};
+        if (resourceType && resourceType !== 'all') {
+            query.resourceType = resourceType;
+        }
+        if (isRead !== undefined) {
+            query.isRead = isRead === 'true';
+        }
+
+        const skip = (parseInt(page) - 1) * parseInt(limit);
+
+        const logs = await ActionLog.find(query)
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(parseInt(limit))
+            .populate('adminId', 'name email role');
+
+        const total = await ActionLog.countDocuments(query);
+        const unreadCount = await ActionLog.countDocuments({ isRead: false });
+
+        res.json({
+            success: true,
+            logs,
+            pagination: {
+                total,
+                page: parseInt(page),
+                pages: Math.ceil(total / parseInt(limit)),
+                limit: parseInt(limit)
+            },
+            unreadCount
+        });
+    } catch (error) {
+        console.error('Error fetching action logs:', error);
+        res.status(500).json({
+            success: false,
+            message: error.message || 'Failed to fetch action logs'
+        });
+    }
+});
+
+/**
+ * @route   PUT /api/admin/action-logs/:id/mark-read
+ * @desc    Mark action log as read (Super Admin only)
+ * @access  Super Admin
+ */
+router.put('/action-logs/:id/mark-read', protect, superAdmin, async (req, res) => {
+    try {
+        const log = await ActionLog.findByIdAndUpdate(
+            req.params.id,
+            { isRead: true },
+            { new: true }
+        );
+
+        if (!log) {
+            return res.status(404).json({
+                success: false,
+                message: 'Action log not found'
+            });
+        }
+
+        res.json({
+            success: true,
+            log
+        });
+    } catch (error) {
+        console.error('Error marking log as read:', error);
+        res.status(500).json({
+            success: false,
+            message: error.message || 'Failed to mark log as read'
+        });
+    }
+});
+
+/**
+ * @route   PUT /api/admin/action-logs/mark-all-read
+ * @desc    Mark all action logs as read (Super Admin only)
+ * @access  Super Admin
+ */
+router.put('/action-logs/mark-all-read', protect, superAdmin, async (req, res) => {
+    try {
+        const result = await ActionLog.updateMany(
+            { isRead: false },
+            { isRead: true }
+        );
+
+        res.json({
+            success: true,
+            message: `Marked ${result.modifiedCount} logs as read`
+        });
+    } catch (error) {
+        console.error('Error marking all logs as read:', error);
+        res.status(500).json({
+            success: false,
+            message: error.message || 'Failed to mark logs as read'
         });
     }
 });
