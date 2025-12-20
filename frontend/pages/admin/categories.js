@@ -37,7 +37,7 @@ export default function AdminCategories() {
 
     const fetchCategories = async () => {
         try {
-            const res = await fetch(`${API_URL}/categories?all=true`);
+            const res = await fetch(`${API_URL}/categories?showAll=true`);
             const data = await res.json();
 
             if (data.success && data.categories) {
@@ -127,14 +127,14 @@ export default function AdminCategories() {
 
             if (data.success) {
                 toast.success(data.message);
-                
+
                 // Notify super admin about the change
                 const adminName = currentUser?.name || 'Admin';
                 const statusText = currentStatus ? 'deactivated' : 'activated';
                 toast.info(`📢 ${adminName} ${statusText} "${name}". Super Admin will be notified.`, {
                     autoClose: 5000
                 });
-                
+
                 fetchCategories();
             } else {
                 toast.error(data.message || 'Failed to toggle category status');

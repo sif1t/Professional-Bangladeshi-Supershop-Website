@@ -9,12 +9,14 @@ const { protect, admin, superAdmin } = require('../middleware/auth');
 // @access  Public
 router.get('/', async (req, res, next) => {
     try {
-        const { level, parentId, all } = req.query;
+        const { level, parentId, all, showAll } = req.query;
 
-        let query = { isActive: true };
+        // If 'showAll' parameter is true (admin view), show all categories regardless of status
+        // Otherwise, only show active categories (public view)
+        let query = showAll === 'true' ? {} : { isActive: true };
 
-        // If 'all' parameter is present, return all categories
-        if (all === 'true') {
+        // If 'all' parameter is present, return all categories with the query filter
+        if (all === 'true' || showAll === 'true') {
             const categories = await Category.find(query)
                 .populate('parentCategory', 'name slug')
                 .sort({ level: 1, order: 1, name: 1 })
