@@ -374,10 +374,20 @@ export default function AdminCategories() {
                                 const subcategories = getSubcategories(parent._id);
 
                                 return (
-                                    <div key={parent._id} className="border border-gray-200 rounded-lg p-3 sm:p-4">
+                                    <div key={parent._id} className={`border rounded-lg p-3 sm:p-4 ${!parent.isActive ? 'bg-gray-50 border-gray-300' : 'border-gray-200'}`}>
                                         {/* Parent Category */}
                                         <div className="flex items-start sm:items-center justify-between mb-3 gap-2">
                                             <div className="flex items-start sm:items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                                                {/* Active/Inactive Badge */}
+                                                <div className="flex-shrink-0">
+                                                    <span className={`px-2 py-1 text-xs font-medium rounded ${
+                                                        parent.isActive 
+                                                            ? 'bg-green-100 text-green-800' 
+                                                            : 'bg-gray-200 text-gray-700'
+                                                    }`}>
+                                                        {parent.isActive ? 'Active' : 'Inactive'}
+                                                    </span>
+                                                </div>
                                                 {parent.image ? (
                                                     <img
                                                         src={parent.image}
@@ -427,8 +437,15 @@ export default function AdminCategories() {
                                         {subcategories.length > 0 && (
                                             <div className="ml-6 sm:ml-12 space-y-2 border-l-2 border-gray-200 pl-2 sm:pl-4">
                                                 {subcategories.map(sub => (
-                                                    <div key={sub._id} className="flex items-center justify-between py-2 gap-2">
+                                                    <div key={sub._id} className={`flex items-center justify-between py-2 gap-2 rounded px-2 ${!sub.isActive ? 'bg-gray-100' : ''}`}>
                                                         <div className="flex items-center gap-1 sm:gap-2 flex-1 min-w-0">
+                                                            <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${
+                                                                sub.isActive 
+                                                                    ? 'bg-green-100 text-green-800' 
+                                                                    : 'bg-gray-200 text-gray-700'
+                                                            }`}>
+                                                                {sub.isActive ? 'Active' : 'Inactive'}
+                                                            </span>
                                                             <FiPackage className="text-gray-400 flex-shrink-0 w-3 h-3 sm:w-4 sm:h-4" />
                                                             <span className="text-xs sm:text-sm text-gray-700 truncate">{sub.name}</span>
                                                             <span className="text-xs text-gray-400 hidden sm:inline">({sub.slug})</span>
@@ -468,9 +485,16 @@ export default function AdminCategories() {
 
                             {/* Orphan Categories (no parent) */}
                             {categories.filter(cat => cat.parent && !categories.find(c => c._id === cat.parent._id)).map(cat => (
-                                <div key={cat._id} className="border border-gray-200 rounded-lg p-4">
+                                <div key={cat._id} className={`border rounded-lg p-4 ${!cat.isActive ? 'bg-gray-50 border-gray-300' : 'border-gray-200'}`}>
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
+                                            <span className={`px-2 py-1 text-xs font-medium rounded ${
+                                                cat.isActive 
+                                                    ? 'bg-green-100 text-green-800' 
+                                                    : 'bg-gray-200 text-gray-700'
+                                            }`}>
+                                                {cat.isActive ? 'Active' : 'Inactive'}
+                                            </span>
                                             <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
                                                 <FiPackage className="text-gray-600 text-xl" />
                                             </div>
