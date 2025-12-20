@@ -90,8 +90,12 @@ export default function AdminProducts() {
                 // Notify super admin about the change
                 const adminName = currentUser?.name || 'Admin';
                 const statusText = currentStatus ? 'deactivated' : 'activated';
-                toast.info(`📢 ${adminName} ${statusText} "${name}". Super Admin will be notified.`, {
-                    autoClose: 5000
+                toast.success(`📢 ${adminName} ${statusText} "${name}". Super Admin will be notified.`, {
+                    autoClose: 5000,
+                    style: {
+                        background: '#10b981',
+                        color: '#ffffff'
+                    }
                 });
 
                 fetchProducts();

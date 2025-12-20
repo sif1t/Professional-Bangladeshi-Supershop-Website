@@ -245,7 +245,7 @@ export default function ActionLogs() {
                                             <div className="mb-2">
                                                 <span className="text-gray-900 font-medium">{log.message}</span>
                                                 {log.resourceId && (
-                                                    <Link 
+                                                    <Link
                                                         href={getResourceLink(log.resourceType, log.resourceId)}
                                                         className="ml-2 text-green-600 hover:text-green-800 hover:underline inline-flex items-center"
                                                         title={`View ${log.resourceType}`}
