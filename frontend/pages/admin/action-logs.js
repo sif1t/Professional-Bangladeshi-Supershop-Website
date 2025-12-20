@@ -126,7 +126,7 @@ export default function ActionLogs() {
     };
 
     const toggleLogSelection = (logId) => {
-        setSelectedLogs(prev => 
+        setSelectedLogs(prev =>
             prev.includes(logId)
                 ? prev.filter(id => id !== logId)
                 : [...prev, logId]
@@ -202,7 +202,7 @@ export default function ActionLogs() {
 
     const getResourceLink = (resourceType, resourceId) => {
         if (!resourceId) return null;
-        
+
         switch (resourceType) {
             case 'product':
                 return `/admin/edit-product/${resourceId}`;

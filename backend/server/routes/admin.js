@@ -681,35 +681,6 @@ router.put('/action-logs/mark-all-read', protect, superAdmin, async (req, res) =
 });
 
 /**
- * @route   DELETE /api/admin/action-logs/:id
- * @desc    Delete action log (Super Admin only)
- * @access  Super Admin
- */
-router.delete('/action-logs/:id', protect, superAdmin, async (req, res) => {
-    try {
-        const log = await ActionLog.findByIdAndDelete(req.params.id);
-
-        if (!log) {
-            return res.status(404).json({
-                success: false,
-                message: 'Action log not found'
-            });
-        }
-
-        res.json({
-            success: true,
-            message: 'Action log deleted successfully'
-        });
-    } catch (error) {
-        console.error('Error deleting log:', error);
-        res.status(500).json({
-            success: false,
-            message: error.message || 'Failed to delete log'
-        });
-    }
-});
-
-/**
  * @route   DELETE /api/admin/action-logs/bulk-delete
  * @desc    Delete multiple action logs (Super Admin only)
  * @access  Super Admin
@@ -736,6 +707,35 @@ router.delete('/action-logs/bulk-delete', protect, superAdmin, async (req, res) 
         res.status(500).json({
             success: false,
             message: error.message || 'Failed to delete logs'
+        });
+    }
+});
+
+/**
+ * @route   DELETE /api/admin/action-logs/:id
+ * @desc    Delete action log (Super Admin only)
+ * @access  Super Admin
+ */
+router.delete('/action-logs/:id', protect, superAdmin, async (req, res) => {
+    try {
+        const log = await ActionLog.findByIdAndDelete(req.params.id);
+
+        if (!log) {
+            return res.status(404).json({
+                success: false,
+                message: 'Action log not found'
+            });
+        }
+
+        res.json({
+            success: true,
+            message: 'Action log deleted successfully'
+        });
+    } catch (error) {
+        console.error('Error deleting log:', error);
+        res.status(500).json({
+            success: false,
+            message: error.message || 'Failed to delete log'
         });
     }
 });
