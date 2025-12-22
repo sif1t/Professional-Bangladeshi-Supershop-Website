@@ -1,5 +1,6 @@
 import Header from './Header';
 import Footer from './Footer';
+import FloatingContactButton from '../ui/FloatingContactButton';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -11,6 +12,7 @@ export default function Layout({ children }) {
                 {children}
             </main>
             <Footer />
+            <FloatingContactButton />
             <ToastContainer
                 position="bottom-right"
                 autoClose={3000}
