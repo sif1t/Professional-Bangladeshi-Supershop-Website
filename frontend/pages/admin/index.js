@@ -62,7 +62,7 @@ export default function AdminDashboard() {
         },
         {
             title: 'Manual Payments',
-            description: 'Approve manual payment requests',
+            description: 'Manage Cash on Delivery orders (ক্যাশ অন ডেলিভারি)',
             icon: FiDollarSign,
             href: '/admin/manual-payments',
             color: 'bg-indigo-500',
