@@ -10,6 +10,7 @@ export default function AdminOrders() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
+    const [showDeleted, setShowDeleted] = useState(false); // Toggle for super admin
     const [searchTerm, setSearchTerm] = useState('');
     const [dateFilter, setDateFilter] = useState('all'); // all, today, week, month, custom
     const [sortBy, setSortBy] = useState('date-desc'); // date-desc, date-asc, amount-desc, amount-asc
@@ -36,7 +37,7 @@ export default function AdminOrders() {
         return () => {
             if (interval) clearInterval(interval);
         };
-    }, [autoRefresh]);
+    }, [autoRefresh, showDeleted]);
 
     const checkAuth = () => {
         const token = localStorage.getItem('token');
@@ -51,7 +52,16 @@ export default function AdminOrders() {
         try {
             if (!silent) setLoading(true);
 
-            const res = await fetch(`${API_URL}/orders?limit=1000`, {
+            // Build query params
+            const params = new URLSearchParams({ limit: '1000' });
+
+            // Add showDeleted parameter for super admin
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.role === 'super-admin' && showDeleted) {
+                params.append('showDeleted', 'true');
+            }
+
+            const res = await fetch(`${API_URL}/orders?${params}`, {
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('token')}`
                 }
@@ -131,7 +141,7 @@ export default function AdminOrders() {
     };
 
     const deleteOrder = async (orderId) => {
-        if (!confirm('আপনি কি নিশ্চিত এই অর্ডার ডিলিট করতে চান? এটি ডাটাবেস থেকে স্থায়ীভাবে মুছে যাবে।')) {
+        if (!confirm('আপনি কি নিশ্চিত এই অর্ডার ডিলিট করতে চান? এটি মুছে ফেলা হবে কিন্তু বিশ্লেষণে থাকবে।')) {
             return;
         }
 
@@ -641,6 +651,30 @@ export default function AdminOrders() {
                             </span>
                         </div>
                     </div>
+
+                    {/* Show Deleted Orders Toggle (Super Admin Only) */}
+                    {JSON.parse(localStorage.getItem('user') || '{}').role === 'super-admin' && (
+                        <div className="mt-4 p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <FiTrash2 className="text-yellow-600 text-xl" />
+                                    <div>
+                                        <p className="font-semibold text-gray-900">মুছে ফেলা অর্ডার দেখান</p>
+                                        <p className="text-xs text-gray-600">শুধুমাত্র সুপার অ্যাডমিন দেখতে পারবেন</p>
+                                    </div>
+                                </div>
+                                <label className="relative inline-flex items-center cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={showDeleted}
+                                        onChange={(e) => setShowDeleted(e.target.checked)}
+                                        className="sr-only peer"
+                                    />
+                                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-yellow-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Custom Date Range Picker */}
                     {dateFilter === 'custom' && (

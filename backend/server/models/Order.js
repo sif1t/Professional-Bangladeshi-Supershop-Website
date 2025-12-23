@@ -131,6 +131,17 @@ const orderSchema = new mongoose.Schema({
     notes: {
         type: String,
     },
+    isDeleted: {
+        type: Boolean,
+        default: false,
+    },
+    deletedAt: {
+        type: Date,
+    },
+    deletedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+    },
     statusHistory: [{
         status: String,
         timestamp: {

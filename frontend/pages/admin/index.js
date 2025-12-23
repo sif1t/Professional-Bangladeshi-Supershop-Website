@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { FiPackage, FiShoppingBag, FiUsers, FiGrid, FiBell, FiMessageSquare } from 'react-icons/fi';
+import { FiPackage, FiShoppingBag, FiUsers, FiGrid, FiBell, FiMessageSquare, FiBarChart2 } from 'react-icons/fi';
 
 export default function AdminDashboard() {
     const router = useRouter();
@@ -52,6 +52,13 @@ export default function AdminDashboard() {
             icon: FiUsers,
             href: '/admin/orders',
             color: 'bg-orange-500',
+        },
+        {
+            title: 'Business Analytics',
+            description: 'View revenue, sales & trends (বিশ্লেষণ)',
+            icon: FiBarChart2,
+            href: '/admin/analytics',
+            color: 'bg-cyan-500',
         },
         {
             title: 'Messages',

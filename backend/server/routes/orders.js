@@ -220,7 +220,7 @@ router.get('/my-orders', protect, async (req, res, next) => {
     try {
         const { page = 1, limit = 10, status } = req.query;
 
-        const query = { user: req.user.id };
+        const query = { user: req.user.id, isDeleted: false };
         if (status) query.status = status;
 
         const orders = await Order.find(query)
@@ -282,9 +282,20 @@ router.get('/:id', protect, async (req, res, next) => {
 // @access  Private/Admin
 router.get('/', protect, admin, async (req, res, next) => {
     try {
-        const { page = 1, limit = 20, status } = req.query;
+        const { page = 1, limit = 20, status, showDeleted } = req.query;
 
         const query = {};
+
+        // Super admin can view deleted orders by passing showDeleted=true
+        if (showDeleted === 'true' && req.user.role === 'super-admin') {
+            query.isDeleted = true;
+        } else if (showDeleted === 'all' && req.user.role === 'super-admin') {
+            // Show all orders including deleted
+        } else {
+            // Default: only show non-deleted orders
+            query.isDeleted = false;
+        }
+
         if (status) query.status = status;
 
         const orders = await Order.find(query)
@@ -370,10 +381,138 @@ router.put('/:id/payment', protect, admin, async (req, res, next) => {
     }
 });
 
-// @route   DELETE /api/orders/:id
-// @desc    Delete order (Admin only)
+// @route   GET /api/orders/analytics/stats
+// @desc    Get business analytics and statistics (Admin only)
 // @access  Private/Admin
-// Delete order (Super Admin only - admins cannot delete orders)
+router.get('/analytics/stats', protect, admin, async (req, res, next) => {
+    try {
+        // Get all orders (including deleted for complete revenue calculation)
+        const allOrders = await Order.find({});
+        const activeOrders = await Order.find({ isDeleted: false });
+        const deletedOrders = await Order.find({ isDeleted: true });
+
+        // Calculate total revenue (all time - including deleted orders)
+        const totalRevenue = allOrders.reduce((sum, order) => {
+            if (order.paymentStatus === 'Completed' || order.paymentStatus === 'paid' || order.status === 'Delivered') {
+                return sum + order.totalAmount;
+            }
+            return sum;
+        }, 0);
+
+        // Calculate active revenue (excluding deleted orders)
+        const activeRevenue = activeOrders.reduce((sum, order) => {
+            if (order.paymentStatus === 'Completed' || order.paymentStatus === 'paid' || order.status === 'Delivered') {
+                return sum + order.totalAmount;
+            }
+            return sum;
+        }, 0);
+
+        // Count total products sold
+        const totalProductsSold = allOrders.reduce((sum, order) => {
+            return sum + order.products.reduce((pSum, p) => pSum + p.quantity, 0);
+        }, 0);
+
+        // Calculate average order value
+        const averageOrderValue = allOrders.length > 0 ? totalRevenue / allOrders.length : 0;
+
+        // Get current month stats
+        const currentMonth = new Date();
+        currentMonth.setDate(1);
+        currentMonth.setHours(0, 0, 0, 0);
+
+        const monthlyOrders = allOrders.filter(order => new Date(order.createdAt) >= currentMonth);
+        const monthlyRevenue = monthlyOrders.reduce((sum, order) => {
+            if (order.paymentStatus === 'Completed' || order.paymentStatus === 'paid' || order.status === 'Delivered') {
+                return sum + order.totalAmount;
+            }
+            return sum;
+        }, 0);
+
+        // Get status breakdown
+        const statusBreakdown = activeOrders.reduce((acc, order) => {
+            acc[order.status] = (acc[order.status] || 0) + 1;
+            return acc;
+        }, {});
+
+        // Get top selling products
+        const productSales = {};
+        allOrders.forEach(order => {
+            order.products.forEach(product => {
+                if (!productSales[product.name]) {
+                    productSales[product.name] = {
+                        name: product.name,
+                        totalQuantity: 0,
+                        totalRevenue: 0,
+                        image: product.image
+                    };
+                }
+                productSales[product.name].totalQuantity += product.quantity;
+                productSales[product.name].totalRevenue += product.price * product.quantity;
+            });
+        });
+
+        const topProducts = Object.values(productSales)
+            .sort((a, b) => b.totalQuantity - a.totalQuantity)
+            .slice(0, 10);
+
+        // Get last 7 days revenue trend
+        const last7Days = [];
+        for (let i = 6; i >= 0; i--) {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            date.setHours(0, 0, 0, 0);
+
+            const nextDate = new Date(date);
+            nextDate.setDate(nextDate.getDate() + 1);
+
+            const dayOrders = allOrders.filter(order => {
+                const orderDate = new Date(order.createdAt);
+                return orderDate >= date && orderDate < nextDate;
+            });
+
+            const dayRevenue = dayOrders.reduce((sum, order) => {
+                if (order.paymentStatus === 'Completed' || order.paymentStatus === 'paid' || order.status === 'Delivered') {
+                    return sum + order.totalAmount;
+                }
+                return sum;
+            }, 0);
+
+            last7Days.push({
+                date: date.toLocaleDateString('bn-BD', { month: 'short', day: 'numeric' }),
+                revenue: dayRevenue,
+                orders: dayOrders.length
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            analytics: {
+                overview: {
+                    totalRevenue,
+                    activeRevenue,
+                    totalOrders: allOrders.length,
+                    activeOrders: activeOrders.length,
+                    deletedOrders: deletedOrders.length,
+                    totalProductsSold,
+                    averageOrderValue,
+                },
+                monthly: {
+                    ordersThisMonth: monthlyOrders.length,
+                    revenueThisMonth: monthlyRevenue,
+                },
+                statusBreakdown,
+                topProducts,
+                revenueChart: last7Days,
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// @route   DELETE /api/orders/:id
+// @desc    Soft delete order (Super Admin only)
+// @access  Private/SuperAdmin
 router.delete('/:id', protect, superAdmin, async (req, res, next) => {
     try {
         const order = await Order.findById(req.params.id);
@@ -385,8 +524,11 @@ router.delete('/:id', protect, superAdmin, async (req, res, next) => {
             });
         }
 
-        // Delete the order
-        await Order.findByIdAndDelete(req.params.id);
+        // Soft delete - mark as deleted instead of removing from database
+        order.isDeleted = true;
+        order.deletedAt = new Date();
+        order.deletedBy = req.user._id;
+        await order.save();
 
         res.status(200).json({
             success: true,
