@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { FiPackage, FiShoppingBag, FiUsers, FiGrid, FiBell, FiMessageSquare, FiDollarSign } from 'react-icons/fi';
+import { FiPackage, FiShoppingBag, FiUsers, FiGrid, FiBell, FiMessageSquare } from 'react-icons/fi';
 
 export default function AdminDashboard() {
     const router = useRouter();
@@ -59,13 +59,6 @@ export default function AdminDashboard() {
             icon: FiMessageSquare,
             href: '/admin/messages',
             color: 'bg-teal-500',
-        },
-        {
-            title: 'Manual Payments',
-            description: 'Manage Cash on Delivery orders (ক্যাশ অন ডেলিভারি)',
-            icon: FiDollarSign,
-            href: '/admin/manual-payments',
-            color: 'bg-indigo-500',
         },
         {
             title: 'Users',
