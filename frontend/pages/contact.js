@@ -327,7 +327,7 @@ export default function ContactPage() {
                             <div>
                                 <h3 className="font-semibold text-gray-900 mb-2">কি কি পেমেন্ট মেথড গ্রহণ করেন?</h3>
                                 <p className="text-gray-600 text-sm">
-                                    আমরা ক্যাশ অন ডেলিভারি, বিকাশ, নগদ, রকেট এবং কার্ড পেমেন্ট গ্রহণ করি।
+                                    আমরা ক্যাশ অন ডেলিভারি পেমেন্ট গ্রহণ করি।
                                 </p>
                             </div>
                             <div>

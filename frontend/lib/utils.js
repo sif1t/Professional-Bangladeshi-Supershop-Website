@@ -76,11 +76,7 @@ export const deliverySlots = [
 ];
 
 export const paymentMethods = [
-    { value: 'Cash on Delivery', label: 'Cash on Delivery', icon: '💵' },
-    { value: 'bKash', label: 'bKash', icon: '📱' },
-    { value: 'Nagad', label: 'Nagad', icon: '📱' },
-    { value: 'Rocket', label: 'Rocket', icon: '🚀' },
-    { value: 'Credit/Debit Card', label: 'Credit/Debit Card', icon: '💳' },
+    { value: 'Cash on Delivery', label: 'ক্যাশ অন ডেলিভারি', icon: '💵' },
 ];
 
 export const areas = [
