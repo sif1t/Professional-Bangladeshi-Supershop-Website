@@ -20,7 +20,7 @@ export default function ContactPage() {
         setSubmitStatus(null);
 
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/contact/message`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/contact/message`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

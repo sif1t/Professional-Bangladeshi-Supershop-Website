@@ -30,8 +30,8 @@ export default function FloatingContactButton() {
                 return;
             }
 
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-            const response = await fetch(`${apiUrl}/api/contact/message`, {
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+            const response = await fetch(`${apiUrl}/contact/message`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
