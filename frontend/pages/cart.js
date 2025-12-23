@@ -274,10 +274,6 @@ export default function CartPage() {
                                 </div>
                                 <div className="flex flex-wrap justify-center gap-2">
                                     <div className="px-2 py-1 bg-gray-100 rounded text-xs">💵 ক্যাশ অন ডেলিভারি</div>
-                                    <div className="px-2 py-1 bg-gray-100 rounded text-xs">📱 বিকাশ</div>
-                                    <div className="px-2 py-1 bg-gray-100 rounded text-xs">📱 নগদ</div>
-                                    <div className="px-2 py-1 bg-gray-100 rounded text-xs">🚀 রকেট</div>
-                                    <div className="px-2 py-1 bg-gray-100 rounded text-xs">💳 কার্ড</div>
                                 </div>
                             </div>
                         </div>
