@@ -20,17 +20,31 @@ export default function FloatingContactButton() {
         setSubmitStatus(null);
 
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/contact/message`, {
+            // Validate phone number format before sending
+            const cleanPhone = formData.phone.replace(/[\s-]/g, '');
+            const phoneRegex = /^(\+?880|0)?1[3-9]\d{8}$/;
+
+            if (!phoneRegex.test(cleanPhone)) {
+                setSubmitStatus({ type: 'error', message: 'অনুগ্রহ করে একটি বৈধ বাংলাদেশী ফোন নম্বর প্রদান করুন (উদাহরণ: 01XXXXXXXXX)' });
+                setIsSubmitting(false);
+                return;
+            }
+
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+            const response = await fetch(`${apiUrl}/api/contact/message`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(formData)
+                body: JSON.stringify({
+                    ...formData,
+                    subject: 'General Inquiry from Contact Form'
+                })
             });
 
             const data = await response.json();
 
-            if (data.success) {
+            if (response.ok && data.success) {
                 setSubmitStatus({ type: 'success', message: 'বার্তা সফলভাবে পাঠানো হয়েছে! আমরা শীঘ্রই আপনার সাথে যোগাযোগ করব।' });
                 setFormData({ name: '', email: '', phone: '', message: '' });
                 setTimeout(() => {
@@ -39,10 +53,11 @@ export default function FloatingContactButton() {
                     setSubmitStatus(null);
                 }, 3000);
             } else {
-                setSubmitStatus({ type: 'error', message: data.message || 'বার্তা পাঠাতে ব্যর্থ হয়েছে' });
+                setSubmitStatus({ type: 'error', message: data.message || 'বার্তা পাঠাতে ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।' });
             }
         } catch (error) {
-            setSubmitStatus({ type: 'error', message: 'সার্ভার ত্রুটি। অনুগ্রহ করে আবার চেষ্টা করুন।' });
+            console.error('Contact form error:', error);
+            setSubmitStatus({ type: 'error', message: 'সার্ভার সংযোগে ত্রুটি হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।' });
         } finally {
             setIsSubmitting(false);
         }
@@ -86,7 +101,7 @@ export default function FloatingContactButton() {
                         <div className="space-y-3">
                             {/* WhatsApp */}
                             <a
-                                href="https://wa.me/8801XXXXXXXXX?text=হ্যালো! আমি BDSupershop সম্পর্কে জানতে চাই"
+                                href="https://wa.me/8801306842102?text=হ্যালো! আমি BDSupershop সম্পর্কে জানতে চাই"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-3 p-4 bg-green-50 hover:bg-green-100 rounded-xl transition-all duration-300 transform hover:scale-105"
@@ -102,7 +117,7 @@ export default function FloatingContactButton() {
 
                             {/* Phone */}
                             <a
-                                href="tel:16469"
+                                href="tel:01306842102"
                                 className="flex items-center gap-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-xl transition-all duration-300 transform hover:scale-105"
                             >
                                 <div className="bg-blue-500 text-white p-2 rounded-full">
@@ -110,13 +125,13 @@ export default function FloatingContactButton() {
                                 </div>
                                 <div>
                                     <p className="font-semibold text-gray-800">কল করুন</p>
-                                    <p className="text-sm text-gray-600">হটলাইন: ১৬৪৬৯</p>
+                                    <p className="text-sm text-gray-600">হটলাইন: ০১৩০৬৮৪২১০২</p>
                                 </div>
                             </a>
 
                             {/* Email */}
                             <a
-                                href="mailto:support@bdsupershop.com"
+                                href="mailto:arifeen.sifat@gmail.com"
                                 className="flex items-center gap-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-xl transition-all duration-300 transform hover:scale-105"
                             >
                                 <div className="bg-purple-500 text-white p-2 rounded-full">
@@ -124,7 +139,7 @@ export default function FloatingContactButton() {
                                 </div>
                                 <div>
                                     <p className="font-semibold text-gray-800">ইমেইল পাঠান</p>
-                                    <p className="text-sm text-gray-600">support@bdsupershop.com</p>
+                                    <p className="text-sm text-gray-600">arifeen.sifat@gmail.com</p>
                                 </div>
                             </a>
 
@@ -171,8 +186,8 @@ export default function FloatingContactButton() {
 
                         {submitStatus && (
                             <div className={`mb-4 p-3 rounded-lg ${submitStatus.type === 'success'
-                                    ? 'bg-green-100 text-green-800 border border-green-200'
-                                    : 'bg-red-100 text-red-800 border border-red-200'
+                                ? 'bg-green-100 text-green-800 border border-green-200'
+                                : 'bg-red-100 text-red-800 border border-red-200'
                                 }`}>
                                 {submitStatus.message}
                             </div>

@@ -99,12 +99,12 @@ export default function ContactPage() {
                             <h3 className="text-xl font-semibold text-gray-900 mb-2">WhatsApp</h3>
                             <p className="text-gray-600 mb-3">তাৎক্ষণিক সাড়া পান</p>
                             <a
-                                href="https://wa.me/8801XXXXXXXXX?text=হ্যালো! আমি BDSupershop সম্পর্কে জানতে চাই"
+                                href="https://wa.me/8801306842102?text=হ্যালো! আমি BDSupershop সম্পর্কে জানতে চাই"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-green-600 font-semibold hover:text-green-700"
                             >
-                                +880 1XXX-XXXXXX
+                                +880 1306-842102
                             </a>
                             <p className="text-sm text-gray-500 mt-2">সপ্তাহে ৭ দিন, ২৪ ঘন্টা</p>
                         </div>
@@ -116,14 +116,14 @@ export default function ContactPage() {
                             <h3 className="text-xl font-semibold text-gray-900 mb-2">ইমেইল পাঠান</h3>
                             <p className="text-gray-600 mb-3">২৪ ঘন্টার মধ্যে উত্তর</p>
                             <a
-                                href="mailto:support@bdsupershop.com"
+                                href="mailto:arifeen@gmail.com"
                                 className="text-purple-600 font-semibold hover:text-purple-700 break-all"
                             >
-                                support@bdsupershop.com
+                                arifeen@gmail.com
                             </a>
                             <p className="text-sm text-gray-500 mt-2">
-                                <a href="mailto:info@bdsupershop.com" className="hover:text-purple-600">
-                                    info@bdsupershop.com
+                                <a href="mailto:arifeen@gmail.com" className="hover:text-purple-600">
+                                    WhatsApp: +880 1306-842102
                                 </a>
                             </p>
                         </div>
@@ -138,8 +138,8 @@ export default function ContactPage() {
 
                             {submitStatus && (
                                 <div className={`mb-6 p-4 rounded-lg ${submitStatus.type === 'success'
-                                        ? 'bg-green-100 text-green-800 border border-green-200'
-                                        : 'bg-red-100 text-red-800 border border-red-200'
+                                    ? 'bg-green-100 text-green-800 border border-green-200'
+                                    : 'bg-red-100 text-red-800 border border-red-200'
                                     }`}>
                                     {submitStatus.message}
                                 </div>
@@ -305,7 +305,7 @@ export default function ContactPage() {
                                         <FaInstagram size={24} />
                                     </a>
                                     <a
-                                        href="https://wa.me/8801XXXXXXXXX"
+                                        href="https://wa.me/8801306842102"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="bg-white text-green-600 w-12 h-12 rounded-full flex items-center justify-center hover:scale-110 transition-transform"

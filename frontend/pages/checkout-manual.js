@@ -93,7 +93,7 @@ export default function CheckoutPage() {
                     name: item.name || 'Unknown Product',
                     price: item.price || 0,
                     quantity: item.quantity || 1,
-                    image: item.image || '',
+                    image: item.image || '/images/placeholder.jpg',
                     variant: item.variant || 'default',
                 })),
                 shippingAddress: {
@@ -113,6 +113,8 @@ export default function CheckoutPage() {
                 notes: formData.notes || '',
             };
 
+            console.log('Submitting order:', orderData); // Debug log
+
             const { data } = await api.post('/orders', orderData);
 
             if (data.success) {
@@ -124,7 +126,9 @@ export default function CheckoutPage() {
             }
         } catch (error) {
             console.error('Order submission error:', error);
-            toast.error(error.response?.data?.message || error.message || 'অর্ডার দিতে ব্যর্থ');
+            console.error('Error response:', error.response?.data); // More detailed error log
+            const errorMessage = error.response?.data?.message || error.message || 'অর্ডার দিতে ব্যর্থ';
+            toast.error(errorMessage);
         } finally {
             setSubmitting(false);
         }

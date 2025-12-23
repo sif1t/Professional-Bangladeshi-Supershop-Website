@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Message = require('../models/Message');
-const { auth, authorize } = require('../middleware/auth');
+const { protect, admin, superAdmin } = require('../middleware/auth');
 
 // @route   POST /api/contact/message
 // @desc    Submit a contact message
@@ -75,7 +75,7 @@ router.post('/message', async (req, res) => {
 // @route   GET /api/contact/messages
 // @desc    Get all contact messages (Admin only)
 // @access  Private/Admin
-router.get('/messages', auth, authorize('admin', 'super-admin'), async (req, res) => {
+router.get('/messages', protect, admin, async (req, res) => {
     try {
         const { status, page = 1, limit = 20, search } = req.query;
 
@@ -146,7 +146,7 @@ router.get('/messages', auth, authorize('admin', 'super-admin'), async (req, res
 // @route   GET /api/contact/messages/:id
 // @desc    Get a single message (Admin only)
 // @access  Private/Admin
-router.get('/messages/:id', auth, authorize('admin', 'super-admin'), async (req, res) => {
+router.get('/messages/:id', protect, admin, async (req, res) => {
     try {
         const message = await Message.findById(req.params.id)
             .populate('repliedBy', 'firstName lastName email');
@@ -182,7 +182,7 @@ router.get('/messages/:id', auth, authorize('admin', 'super-admin'), async (req,
 // @route   PUT /api/contact/messages/:id/reply
 // @desc    Reply to a message (Admin only)
 // @access  Private/Admin
-router.put('/messages/:id/reply', auth, authorize('admin', 'super-admin'), async (req, res) => {
+router.put('/messages/:id/reply', protect, admin, async (req, res) => {
     try {
         const { reply } = req.body;
 
@@ -232,7 +232,7 @@ router.put('/messages/:id/reply', auth, authorize('admin', 'super-admin'), async
 // @route   PUT /api/contact/messages/:id/status
 // @desc    Update message status (Admin only)
 // @access  Private/Admin
-router.put('/messages/:id/status', auth, authorize('admin', 'super-admin'), async (req, res) => {
+router.put('/messages/:id/status', protect, admin, async (req, res) => {
     try {
         const { status } = req.body;
 
@@ -275,7 +275,7 @@ router.put('/messages/:id/status', auth, authorize('admin', 'super-admin'), asyn
 // @route   DELETE /api/contact/messages/:id
 // @desc    Delete a message (Admin only)
 // @access  Private/Admin
-router.delete('/messages/:id', auth, authorize('super-admin'), async (req, res) => {
+router.delete('/messages/:id', protect, superAdmin, async (req, res) => {
     try {
         const message = await Message.findByIdAndDelete(req.params.id);
 

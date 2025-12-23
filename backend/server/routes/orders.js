@@ -9,6 +9,10 @@ const { protect, admin, superAdmin } = require('../middleware/auth');
 // @access  Private
 router.post('/', protect, async (req, res, next) => {
     try {
+        console.log('📦 New order request received');
+        console.log('User:', req.user?.email);
+        console.log('Request body:', JSON.stringify(req.body, null, 2));
+
         const {
             products,
             items, // For manual checkout compatibility
@@ -24,6 +28,7 @@ router.post('/', protect, async (req, res, next) => {
 
         // Validate products
         if (!orderItems || orderItems.length === 0) {
+            console.log('❌ No products in order');
             return res.status(400).json({
                 success: false,
                 message: 'No products in order',
