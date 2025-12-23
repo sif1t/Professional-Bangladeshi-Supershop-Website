@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { FiPackage, FiShoppingBag, FiUsers, FiGrid, FiBell } from 'react-icons/fi';
+import { FiPackage, FiShoppingBag, FiUsers, FiGrid, FiBell, FiMessageSquare, FiDollarSign } from 'react-icons/fi';
 
 export default function AdminDashboard() {
     const router = useRouter();
@@ -52,6 +52,20 @@ export default function AdminDashboard() {
             icon: FiUsers,
             href: '/admin/orders',
             color: 'bg-orange-500',
+        },
+        {
+            title: 'Messages',
+            description: 'View and reply to customer messages (বার্তা)',
+            icon: FiMessageSquare,
+            href: '/admin/messages',
+            color: 'bg-teal-500',
+        },
+        {
+            title: 'Manual Payments',
+            description: 'Approve manual payment requests',
+            icon: FiDollarSign,
+            href: '/admin/manual-payments',
+            color: 'bg-indigo-500',
         },
         {
             title: 'Users',

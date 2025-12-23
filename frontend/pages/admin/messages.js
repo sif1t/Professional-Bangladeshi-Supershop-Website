@@ -162,6 +162,26 @@ export default function MessagesPage() {
                     <div className="mb-8">
                         <h1 className="text-3xl font-bold text-gray-900 mb-2">বার্তা পরিচালনা</h1>
                         <p className="text-gray-600">গ্রাহকদের বার্তা দেখুন এবং উত্তর দিন</p>
+
+                        {/* Role Info */}
+                        <div className="mt-4 bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                            <div className="flex items-start">
+                                <div className="flex-shrink-0">
+                                    <FiMessageSquare className="h-5 w-5 text-blue-600" />
+                                </div>
+                                <div className="ml-3">
+                                    <p className="text-sm text-blue-800">
+                                        <strong>আপনার ভূমিকা: {user?.role === 'super-admin' ? 'সুপার অ্যাডমিন' : 'অ্যাডমিন'}</strong>
+                                    </p>
+                                    <p className="text-sm text-blue-700 mt-1">
+                                        {user?.role === 'super-admin'
+                                            ? '✅ আপনি সব বার্তা দেখতে, উত্তর দিতে, স্ট্যাটাস পরিবর্তন এবং মুছে ফেলতে পারবেন।'
+                                            : '✅ আপনি সব বার্তা দেখতে, উত্তর দিতে এবং স্ট্যাটাস পরিবর্তন করতে পারবেন। (মুছে ফেলা শুধুমাত্র সুপার অ্যাডমিন করতে পারবেন)'
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     {/* Stats */}
